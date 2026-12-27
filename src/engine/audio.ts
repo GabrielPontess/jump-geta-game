@@ -1,5 +1,6 @@
 import { assetUrl } from './assets';
 import type { Language } from '../texts';
+import { playJingle } from './jingle';
 import type { Asset } from './loader';
 import { firstSound, pickLine, VOICE_URLS, type VoiceCue } from './voices';
 
@@ -27,6 +28,11 @@ const GRUNTS: readonly VoiceCue[] = ['jumped', 'doubleJumped'];
 /** Depois deste tempo, em ms, a fala de início chegaria fora de hora. */
 const VOICE_PATIENCE = 1500;
 
+/** Espera da música de derrota, em segundos: ela entra quando Ceci termina de falar. */
+const DEFEAT_WAIT = { min: 0.6, max: 1.4 } as const;
+/** Silêncio no fim das falas, em segundos. */
+const VOICE_TAIL = 0.25;
+
 const MUSIC_URL = assetUrl('audio/soundtrack.mp3');
 /** Tamanhos aproximados, em bytes, para a barra de carregamento. */
 const MUSIC_SIZE = 4_150_000;
@@ -48,6 +54,8 @@ export class GameAudio {
     this.wake = resolve;
   });
   private speaking: { cue: VoiceCue; source: AudioBufferSourceNode } | undefined;
+  /** Volume da música de derrota que está tocando. */
+  private defeat: GainNode | undefined;
   private readonly music = new Audio();
   private musicWanted = false;
 
@@ -120,6 +128,7 @@ export class GameAudio {
     if (muted) {
       this.music.pause();
       this.stopVoice();
+      this.stopDefeat();
     } else if (this.musicWanted) this.playMusic();
   }
 
@@ -130,16 +139,19 @@ export class GameAudio {
     this.stopVoice();
   }
 
-  /** Ceci diz uma das falas do evento, a não ser que já esteja no meio de outra. */
-  playVoice(cue: VoiceCue): void {
+  /**
+   * Ceci diz uma das falas do evento, a não ser que já esteja no meio de outra. Devolve quantos
+   * segundos a fala dura.
+   */
+  playVoice(cue: VoiceCue): number {
     const { context } = this;
     const lines = this.voices.get(`${this.language}/${cue}`) ?? this.voices.get(cue);
-    if (this.muted || !lines || context?.state !== 'running') return;
+    if (this.muted || !lines || context?.state !== 'running') return 0;
     const busy = this.speaking && !GRUNTS.includes(this.speaking.cue);
-    if (busy && !URGENT.includes(cue)) return;
+    if (busy && !URGENT.includes(cue)) return 0;
     const line = pickLine(lines.length, this.lastLine.get(cue));
     const buffer = lines[line];
-    if (!buffer) return;
+    if (!buffer) return 0;
 
     this.stopVoice();
     const source = context.createBufferSource();
@@ -149,9 +161,11 @@ export class GameAudio {
     source.onended = () => {
       if (this.speaking?.source === source) this.speaking = undefined;
     };
-    source.start(0, firstSound(buffer.getChannelData(0)) / buffer.sampleRate);
+    const offset = firstSound(buffer.getChannelData(0)) / buffer.sampleRate;
+    source.start(0, offset);
     this.speaking = { cue, source };
     this.lastLine.set(cue, line);
+    return (buffer.duration - offset) / VOICE_RATE;
   }
 
   /** No primeiro gesto, a partida começa um pouco antes de o navegador liberar o som. */
@@ -164,6 +178,25 @@ export class GameAudio {
   stopVoice(): void {
     this.speaking?.source.stop();
     this.speaking = undefined;
+  }
+
+  /** A trilha para, Ceci cai e reclama, e a música de derrota entra em seguida. */
+  playDefeat(): void {
+    this.stopMusic();
+    const speech = this.playVoice('died') - VOICE_TAIL;
+    const { context } = this;
+    if (this.muted || context?.state !== 'running') return;
+    const wait = Math.min(DEFEAT_WAIT.max, Math.max(DEFEAT_WAIT.min, speech));
+    const now = context.currentTime;
+    this.defeat = context.createGain();
+    this.defeat.connect(context.destination);
+    playJingle(context, this.defeat, now, now + wait);
+  }
+
+  /** Some em um instante, sem estalo. */
+  private stopDefeat(): void {
+    this.defeat?.gain.setTargetAtTime(0, this.defeat.context.currentTime, 0.015);
+    this.defeat = undefined;
   }
 
   /** Toca as notas da melodia em sequência, geradas na hora. A última ressoa até sumir. */
@@ -215,6 +248,7 @@ export class GameAudio {
   /** Com o som desligado, só anota o pedido: tocar em silêncio baixaria a trilha à toa. */
   playMusic(): void {
     this.musicWanted = true;
+    this.stopDefeat();
     if (!this.muted && this.music.src) this.music.play().catch(ignore);
   }
 
@@ -226,6 +260,7 @@ export class GameAudio {
 
   pauseMusic(): void {
     this.musicWanted = false;
+    this.stopDefeat();
     this.music.pause();
   }
 

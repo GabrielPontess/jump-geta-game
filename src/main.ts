@@ -181,8 +181,7 @@ async function main(): Promise<void> {
       status.textContent = texts.status.charged;
     },
     died: () => {
-      audio.stopMusic();
-      audio.playVoice('died');
+      audio.playDefeat();
       saveBest(game.best);
       resultCanvas = renderer.drawResult(game, time);
       status.textContent = texts.status.died(game.score, game.best);

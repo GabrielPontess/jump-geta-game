@@ -166,6 +166,39 @@ test('em inglês, a partida inteira fica em inglês e a escolha fica salva', asy
   await expect(page.getByRole('button', { name: 'Share' })).toBeVisible();
 });
 
+test('a derrota tem música, e recomeçar a interrompe', async ({ page }) => {
+  await page.addInitScript(() => {
+    const log = { notes: 0, silenced: 0 };
+    Object.assign(window, { log });
+    // eslint-disable-next-line @typescript-eslint/unbound-method
+    const { start } = OscillatorNode.prototype;
+    OscillatorNode.prototype.start = function (...args) {
+      log.notes++;
+      start.apply(this, args);
+    };
+    // eslint-disable-next-line @typescript-eslint/unbound-method
+    const { setTargetAtTime } = AudioParam.prototype;
+    AudioParam.prototype.setTargetAtTime = function (...args) {
+      if (args[0] === 0) log.silenced++;
+      return setTargetAtTime.apply(this, args);
+    };
+  });
+  const log = () =>
+    page.evaluate(() => (window as unknown as { log: { notes: number; silenced: number } }).log);
+  await page.goto('./');
+  await expect(stage(page)).toHaveAttribute('data-phase', 'ready');
+  await page.keyboard.press('Space');
+  await expect(stage(page)).toHaveAttribute('data-phase', 'gameOver', { timeout: 15_000 });
+  const defeat = await log();
+  expect(defeat.notes).toBeGreaterThan(20);
+  expect(defeat.silenced).toBe(0);
+
+  await expect(page.locator('#share')).toBeVisible();
+  await page.keyboard.press('Space');
+  await expect(stage(page)).toHaveAttribute('data-phase', 'playing');
+  expect((await log()).silenced).toBe(1);
+});
+
 test('o jogo cabe na tela', async ({ page }) => {
   await page.goto('./');
   const fits = await page.evaluate(
