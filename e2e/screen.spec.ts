@@ -46,13 +46,21 @@ test('em pé, o jogo vai de lado a lado, com o cenário em volta', async ({ page
 
 test('em pé, o jogo não sai do lugar quando termina de carregar', async ({ page }) => {
   await page.setViewportSize({ width: 400, height: 860 });
+  // A trilha só baixa depois da primeira medida, que precisa ser da tela de carregamento.
+  let finishLoading: () => void = () => undefined;
+  const measured = new Promise<void>((resolve) => {
+    finishLoading = resolve;
+  });
   await page.route('**/soundtrack.mp3', async (route) => {
-    await expect(page.locator('#loading')).toBeVisible();
+    await measured;
     await route.continue();
   });
   await page.goto('./', { waitUntil: 'commit' });
+  // O HTML aparece antes do CSS, que tira a margem padrão da página.
+  await expect(page.locator('body')).toHaveCSS('margin', '0px');
   await expect(page.locator('#loading')).toBeVisible();
   const loading = await boxes(page, ['#stage']);
+  finishLoading();
   await expect(stage(page)).toHaveAttribute('data-phase', 'ready');
   expect(await boxes(page, ['#stage'])).toEqual(loading);
 });
