@@ -134,13 +134,18 @@ async function main(): Promise<void> {
   let resultCanvas: HTMLCanvasElement | undefined;
   /** Fica pronto antes do clique: o Safari pode barrar o menu que demora a abrir. */
   let resultFile: File | undefined;
-  /** O botão aparece junto com o texto de fim e some na partida seguinte. */
+  const prepareResult = async (scene: HTMLCanvasElement): Promise<void> => {
+    resultCanvas = scene;
+    resultFile = undefined;
+    const file = await toImageFile(scene);
+    // Se demorou, a pessoa já pode ter perdido outra partida.
+    if (resultCanvas === scene) resultFile = file;
+  };
+  /** O botão aparece com o texto de fim, se a imagem já estiver pronta, e some ao recomeçar. */
   const updateShareButton = (): void => {
-    if (shareButton.hidden && game.canRestart && resultCanvas) {
-      resultFile = toImageFile(resultCanvas);
-      shareButton.textContent = texts.share.button;
-    }
-    shareButton.hidden = !game.canRestart;
+    const isReady = game.canRestart && resultFile !== undefined;
+    if (shareButton.hidden && isReady) shareButton.textContent = texts.share.button;
+    shareButton.hidden = !isReady;
   };
   const shareResult = async (): Promise<void> => {
     if (!resultFile) return;
@@ -188,7 +193,7 @@ async function main(): Promise<void> {
     died: () => {
       audio.playDefeat();
       saveBest(game.best);
-      resultCanvas = renderer.drawResult(game, time);
+      void prepareResult(renderer.drawResult(game, time));
       status.textContent = texts.status.died(game.score, game.best);
     },
   };

@@ -40,7 +40,7 @@ O `core` não conhece o navegador. Ele recebe comandos e tempo, e devolve evento
 - **Tela cheia só onde o navegador deixa.** O iPhone não a oferece para páginas. Lá, basta deitar o aparelho.
 - **Tudo carregado antes de jogar.** Os sprites, os sons e a trilha são baixados e preparados na tela de carregamento, com até 3 tentativas por arquivo. Sem um sprite não há jogo. Sem um som, a pessoa escolhe. Depois de 15 s, dá para jogar sem esperar a trilha, que é quase 90% do download. Com o som desligado, ela só baixa ao religar.
 - **O som abre antes da partida.** Abrir a saída de som trava a página por uns 0,3 s e só pode ser feito em um gesto. Por isso, a primeira partida começa logo depois disso, e no toque, ao soltar o dedo. A trava fica na tela inicial, e não no meio do jogo.
-- **Imagem do resultado feita no navegador.** Fica pronta antes do clique, porque o Safari pode barrar o menu de compartilhar se ele demorar a abrir. No computador, ou sem esse menu, a imagem é baixada.
+- **Imagem do resultado feita no navegador.** Um Worker gera o PNG a partir da batida, para a queda de Ceci não travar. O botão só aparece com a imagem pronta, porque o Safari pode barrar o menu de compartilhar se ele demorar a abrir. No computador, ou sem esse menu, a imagem é baixada.
 
 ## Comandos
 
