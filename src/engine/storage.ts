@@ -1,4 +1,4 @@
-import type { Language } from './voices';
+import type { Language } from '../texts';
 
 /** `localStorage` lança erro quando o navegador bloqueia dados do site. O jogo segue sem salvar. */
 function read(key: string): string | null {

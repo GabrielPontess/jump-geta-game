@@ -4,8 +4,9 @@ import type { ObstacleKind } from '../core/obstacles';
 import type { GemKind } from '../core/gems';
 import type { Images } from '../engine/assets';
 import { isTouchDevice } from '../engine/device';
+import type { Message, Texts } from '../texts';
 import { Sprite } from './sprite';
-import { drawText, gemsLabel, wrapText } from './text';
+import { drawText, wrapText } from './text';
 
 // Medidas da cena, em pixels de arte.
 const SCENE_HEIGHT = WORLD.height / ART_SCALE;
@@ -105,6 +106,8 @@ export class Renderer {
   constructor(
     private readonly canvas: HTMLCanvasElement,
     private readonly images: Images,
+    /** Textos no idioma escolhido. */
+    public texts: Texts,
   ) {
     this.ctx = context2d(canvas);
     const sceneCanvas = document.createElement('canvas');
@@ -171,9 +174,9 @@ export class Renderer {
 
     const center = WORLD.width / 2;
     drawText(ctx, 'Jump Geta!', center, 130, 28, 'center');
-    drawText(ctx, `${game.score} pontos`, center, 250, 48, 'center');
-    if (game.gemCount > 0) this.drawResultGems(ctx, gemsLabel(game.gemCount), center, 320);
-    if (game.isNewBest) drawText(ctx, 'Novo recorde!', center, 380, 20, 'center');
+    drawText(ctx, this.texts.points(game.score), center, 250, 48, 'center');
+    if (game.gemCount > 0) this.drawResultGems(ctx, this.texts.gems(game.gemCount), center, 320);
+    if (game.isNewBest) drawText(ctx, this.texts.newBest, center, 380, 20, 'center');
     drawText(ctx, GAME_URL.replace(/^https:\/\/|\/$/g, ''), center, 575, 14, 'center');
     return canvas;
   }
@@ -418,10 +421,17 @@ export class Renderer {
   }
 
   private drawScore(game: Game): void {
-    const { ctx, textScale } = this;
+    const { ctx, textScale, texts } = this;
     const { scoreY, bestY, gemsTop } = this.scoreLayout();
-    drawText(ctx, `Pontos ${pad(game.score)}`, this.hudLeft, scoreY, 14 * textScale, 'left');
-    drawText(ctx, `Recorde ${pad(game.best)}`, this.hudLeft, bestY, 10 * textScale, 'left');
+    drawText(
+      ctx,
+      `${texts.score} ${pad(game.score)}`,
+      this.hudLeft,
+      scoreY,
+      14 * textScale,
+      'left',
+    );
+    drawText(ctx, `${texts.best} ${pad(game.best)}`, this.hudLeft, bestY, 10 * textScale, 'left');
     if (game.gemCount > 0) {
       const middle = gemsTop + 13 + 6 * textScale;
       drawText(ctx, String(game.gemCount), this.hudLeft + 38, middle, 12 * textScale, 'left');
@@ -436,7 +446,7 @@ export class Renderer {
       drawText(ctx, String(Math.ceil(game.countdown)), center, 300, 72, 'center');
       return;
     }
-    const message = messageFor(game);
+    const message = messageFor(game, this.texts);
     if (!message) return;
     shade(ctx, viewWidth);
     const [title, ...lines] = message;
@@ -465,29 +475,22 @@ function pad(points: number): string {
   return String(points).padStart(4, '0');
 }
 
-function messageFor(game: Game): [string, ...string[]] | undefined {
-  const press = isTouchDevice() ? 'Toque' : 'Espaço ou toque';
+function messageFor(game: Game, texts: Texts): Message | undefined {
+  const isTouch = isTouchDevice();
   switch (game.phase) {
     case 'ready':
-      return [
-        'Jump Geta!',
-        `${press} para começar`,
-        isTouchDevice()
-          ? 'No ar, toque de novo: pulo duplo'
-          : 'Aperte de novo no ar para o pulo duplo',
-        'Carregada, a katana corta uma batida',
-      ];
+      return texts.ready(isTouch);
     case 'paused':
-      return ['Pausado', `${press} para continuar`];
+      return texts.paused(isTouch);
     case 'gameOver':
       // Espera a animação de derrota aparecer antes de cobrir a tela.
       if (!game.canRestart) return undefined;
       return [
-        'Fim de jogo',
-        `${game.score} pontos`,
-        gemsLabel(game.gemCount),
-        game.isNewBest ? 'Novo recorde!' : `Recorde: ${game.best}`,
-        `${press} para tentar de novo`,
+        texts.gameOver,
+        texts.points(game.score),
+        texts.gems(game.gemCount),
+        game.isNewBest ? texts.newBest : `${texts.best}: ${game.best}`,
+        texts.tryAgain(isTouch),
       ];
     case 'playing':
     case 'resuming':

@@ -19,10 +19,6 @@ export function drawText(
   ctx.fillText(value, x, y);
 }
 
-export function gemsLabel(count: number): string {
-  return `${count} ${count === 1 ? 'gema' : 'gemas'}`;
-}
-
 /** Quebra o texto entre palavras, em linhas de até `maxChars` letras. */
 export function wrapText(text: string, maxChars: number): string[] {
   const lines: string[] = [];

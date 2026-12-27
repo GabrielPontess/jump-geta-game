@@ -132,9 +132,9 @@ test('o botão de som não faz pular e a escolha fica salva', async ({ page }) =
   await expect(page.getByRole('button', { name: 'Som: desligado' })).toBeVisible();
 });
 
-test('a voz começa em português, e a escolha de idioma fica salva', async ({ page }) => {
+test('o jogo começa em português, e a bandeira troca voz e textos', async ({ page }) => {
   const portuguese = page.getByRole('button', { name: 'Português do Brasil' });
-  const english = page.getByRole('button', { name: 'Inglês dos Estados Unidos' });
+  const english = page.getByRole('button', { name: 'English (United States)' });
   await page.goto('./');
   await expect(stage(page)).toHaveAttribute('data-phase', 'ready');
   await expect(portuguese).toHaveAttribute('aria-pressed', 'true');
@@ -144,12 +144,26 @@ test('a voz começa em português, e a escolha de idioma fica salva', async ({ p
   await expect(english).toHaveAttribute('aria-pressed', 'true');
   await expect(portuguese).toHaveAttribute('aria-pressed', 'false');
   await expect(stage(page)).toHaveAttribute('data-phase', 'ready');
+  await expect(page.getByRole('button', { name: 'Sound: on' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
 
+  await portuguese.click();
+  await expect(page.getByRole('button', { name: 'Som: ligado' })).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR');
+});
+
+test('em inglês, a partida inteira fica em inglês e a escolha fica salva', async ({ page }) => {
+  const english = page.getByRole('button', { name: 'English (United States)' });
+  await page.goto('./');
+  await english.click();
   await page.reload();
   await expect(english).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Space');
   await expect(stage(page)).toHaveAttribute('data-phase', 'playing');
   await expect(english).toBeHidden();
+  await expect(stage(page)).toHaveAttribute('data-phase', 'gameOver', { timeout: 15_000 });
+  await expect(page.locator('#status')).toHaveText(/^Game over\. \d+ points\. Best: \d+\.$/);
+  await expect(page.getByRole('button', { name: 'Share' })).toBeVisible();
 });
 
 test('o jogo cabe na tela', async ({ page }) => {

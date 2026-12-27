@@ -12,6 +12,16 @@
     <title>Jump Geta!</title>
     <link rel="stylesheet" href="/src/style.css" />
     <script>
+      // Antes do script do jogo, a tela de carregamento já respeita o idioma salvo.
+      let savedLanguage = null;
+      try {
+        savedLanguage = localStorage.getItem('jump-geta:language');
+      } catch {
+        // Sem armazenamento, fica em português.
+      }
+      const isEnglish = savedLanguage === 'en';
+      if (isEnglish) document.documentElement.lang = 'en-US';
+
       // Se o script do jogo não baixar, só este aqui pode avisar.
       addEventListener(
         'error',
@@ -19,7 +29,10 @@
           if (!(event.target instanceof HTMLScriptElement)) return;
           const warn = () => {
             const retry = document.getElementById('loading-retry');
-            document.getElementById('loading-text').textContent = 'Não foi possível abrir o jogo.';
+            document.getElementById('loading-text').textContent = isEnglish
+              ? 'Could not open the game.'
+              : 'Não foi possível abrir o jogo.';
+            if (isEnglish) retry.textContent = 'Try again';
             retry.hidden = false;
             retry.onclick = () => location.reload();
           };
@@ -40,12 +53,12 @@
       ></canvas>
       <button id="mute" class="mute" type="button" aria-pressed="false" hidden>Som: ligado</button>
       <button id="share" class="share" type="button" hidden>Compartilhar</button>
-      <div id="languages" class="languages" role="group" aria-label="Idioma da voz de Ceci" hidden>
-        <span aria-hidden="true">Voz</span>
-        <button type="button" data-language="pt" aria-label="Português do Brasil">
+      <div id="languages" class="languages" role="group" aria-label="Idioma" hidden>
+        <span id="language-label" aria-hidden="true">Idioma</span>
+        <button type="button" data-language="pt" lang="pt-BR" aria-label="Português do Brasil">
           <img src="/src/flags/br.png" alt="" width="20" height="13" />
         </button>
-        <button type="button" data-language="en" aria-label="Inglês dos Estados Unidos">
+        <button type="button" data-language="en" lang="en-US" aria-label="English (United States)">
           <img src="/src/flags/us.png" alt="" width="20" height="13" />
         </button>
       </div>
@@ -64,6 +77,9 @@
           <span id="loading-percent" aria-hidden="true">0%</span>
         </div>
         <p id="loading-text" role="status">Carregando...</p>
+        <script>
+          if (isEnglish) document.getElementById('loading-text').textContent = 'Loading...';
+        </script>
         <div class="loading-choices">
           <button id="loading-retry" type="button" hidden>Tentar de novo</button>
           <button id="loading-skip" type="button" hidden>Jogar assim mesmo</button>
@@ -71,7 +87,9 @@
       </div>
     </main>
     <button id="fullscreen" class="fullscreen" type="button" hidden>Tela cheia</button>
-    <p class="help">Espaço, seta para cima ou toque para pular. P pausa. M liga e desliga o som.</p>
+    <p id="help" class="help">
+      Espaço, seta para cima ou toque para pular. P pausa. M liga e desliga o som.
+    </p>
     <p id="status" class="visually-hidden" role="status"></p>
   </body>
 </html>

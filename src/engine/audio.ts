@@ -1,6 +1,7 @@
 import { assetUrl } from './assets';
+import type { Language } from '../texts';
 import type { Asset } from './loader';
-import { firstSound, pickLine, VOICE_URLS, type Language, type VoiceCue } from './voices';
+import { firstSound, pickLine, VOICE_URLS, type VoiceCue } from './voices';
 
 /** Notas dos sons gerados por código, em Hz. */
 const MELODIES = {

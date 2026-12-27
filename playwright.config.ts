@@ -7,6 +7,8 @@ export default defineConfig({
   fullyParallel: true,
   // Mais navegadores ao mesmo tempo disputam CPU e deixam o jogo lento durante o teste.
   workers: 3,
+  // Em máquina ocupada, só abrir e fechar o navegador já passa de 10 s.
+  timeout: 60_000,
   forbidOnly: Boolean(process.env.CI),
   // O jogo só abre depois de baixar tudo, e a trilha demora em máquina carregada.
   expect: { timeout: 15_000 },

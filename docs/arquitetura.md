@@ -8,6 +8,7 @@ src/
   engine/   navegador: loop, comandos, áudio, imagens, carregamento, compartilhamento e armazenamento
   render/   desenho no canvas
   config.ts todos os números do jogo
+  texts.ts  todos os textos da tela, em português e inglês
   main.ts   liga as partes
 ```
 
@@ -51,7 +52,7 @@ O `core` não conhece o navegador. Ele recebe comandos e tempo, e devolve evento
 | `npm run flags`     | Redesenha as bandeiras da escolha de idioma       |
 | `npm run voices`    | Gera com a ElevenLabs as falas que faltam         |
 
-As falas ficam em `src/voices/pt` e `src/voices/en`. A pessoa escolhe o idioma nas bandeiras da tela inicial, e o padrão é português. O jogo baixa os dois, então a troca vale na hora. Os textos ficam em `scripts/build-voices.mjs`. Para refazer uma, `npm run voices -- pt/slashed-2`. O script lê `ELEVENLABS_API_KEY` do `.env`, que não vai para o repositório nem para o jogo.
+As falas ficam em `src/voices/pt` e `src/voices/en`. A pessoa escolhe o idioma da voz e da tela nas bandeiras do início, e o padrão é português. O jogo baixa as falas dos dois, então a troca vale na hora. Os textos das falas ficam em `scripts/build-voices.mjs`. Para refazer uma, `npm run voices -- pt/slashed-2`. O script lê `ELEVENLABS_API_KEY` do `.env`, que não vai para o repositório nem para o jogo.
 
 Para os testes de navegador, rode antes `npx playwright install chromium`.
 

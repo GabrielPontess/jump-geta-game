@@ -132,6 +132,22 @@ test('sem um som, dá para jogar assim mesmo', async ({ page, isMobile }) => {
   await expect(stage(page)).toHaveAttribute('data-phase', 'playing');
 });
 
+test('em inglês, os avisos de carregamento também mudam', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('jump-geta:language', 'en');
+  });
+  await page.route('**/assets/index-*.js', (route) => route.abort());
+  await page.goto('./');
+  await expect(text(page)).toHaveText('Could not open the game.');
+  await page.unroute('**/assets/index-*.js');
+  await page.route('**/died-1-*.mp3', (route) => route.fulfill({ status: 404 }));
+  await button(page, 'Try again').click();
+  await expect(text(page)).toHaveText('Some sounds did not load.', { timeout: 15_000 });
+  await expect(page.locator('#help')).toHaveText(/^Space, up arrow/);
+  await button(page, 'Play anyway').click();
+  await expect(stage(page)).toHaveAttribute('data-phase', 'ready');
+});
+
 test('se o script do jogo não baixar, a tela avisa e recarrega', async ({ page }) => {
   await page.route('**/assets/index-*.js', (route) => route.abort());
   await page.goto('./');

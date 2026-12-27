@@ -1,17 +1,8 @@
-import { nextStep, type Loader, type Step } from './loader';
+import type { Texts } from '../texts';
+import { nextStep, type Loader } from './loader';
 
 /** Depois deste tempo, em ms, dá para jogar sem esperar a trilha. */
 const PATIENCE = 15_000;
-
-const TEXTS: Record<Step, string> = {
-  sprites: 'Carregando os sprites...',
-  sounds: 'Carregando os sons...',
-  music: 'Carregando a trilha...',
-  slowMusic: 'Carregando a trilha...',
-  blocked: 'Não foi possível carregar os sprites.',
-  incomplete: 'Alguns sons não carregaram.',
-  done: 'Tudo pronto!',
-};
 
 export interface LoadingElements {
   bar: HTMLElement;
@@ -24,9 +15,12 @@ export interface LoadingElements {
 /** Mostra o andamento até tudo ficar pronto ou a pessoa escolher jogar sem o resto. */
 export function showLoading(
   elements: LoadingElements,
+  texts: Texts['loading'],
   createLoader: (onChange: () => void) => Loader,
 ): Promise<void> {
   const { bar, percent, text, retry, skip } = elements;
+  bar.setAttribute('aria-label', texts.bar);
+  retry.textContent = texts.retry;
 
   return new Promise((resolve) => {
     let slow = false;
@@ -52,10 +46,10 @@ export function showLoading(
       bar.setAttribute('aria-valuenow', value);
       percent.textContent = `${value}%`;
       // Só troca quando muda, para o leitor de tela não repetir.
-      if (text.textContent !== TEXTS[step]) text.textContent = TEXTS[step];
+      if (text.textContent !== texts.steps[step]) text.textContent = texts.steps[step];
       retry.hidden = step !== 'blocked' && step !== 'incomplete';
       skip.hidden = step !== 'incomplete' && step !== 'slowMusic';
-      skip.textContent = step === 'slowMusic' ? 'Jogar sem esperar a música' : 'Jogar assim mesmo';
+      skip.textContent = step === 'slowMusic' ? texts.skipMusic : texts.skip;
       if (step === 'done') finish();
     };
 

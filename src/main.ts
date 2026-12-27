@@ -22,9 +22,9 @@ import {
   saveLanguage,
   saveMuted,
 } from './engine/storage';
-import type { Language } from './engine/voices';
 import { Renderer } from './render/renderer';
 import { FONT } from './render/text';
+import { TEXTS, type Language } from './texts';
 
 function element<T extends HTMLElement>(id: string, type: new () => T): T {
   const found = document.getElementById(id);
@@ -38,6 +38,8 @@ const muteButton = element('mute', HTMLButtonElement);
 const shareButton = element('share', HTMLButtonElement);
 const fullscreenButton = element('fullscreen', HTMLButtonElement);
 const languages = element('languages', HTMLElement);
+const languageLabel = element('language-label', HTMLElement);
+const help = element('help', HTMLElement);
 const status = element('status', HTMLElement);
 const loadingScreen = element('loading', HTMLElement);
 const loading = {
@@ -48,12 +50,24 @@ const loading = {
   skip: element('loading-skip', HTMLButtonElement),
 };
 
+let language = loadLanguage();
+let texts = TEXTS[language];
+
+/** Textos fixos da página. Já valem durante o carregamento. */
+function showPageTexts(): void {
+  document.documentElement.lang = texts.locale;
+  canvas.setAttribute('aria-label', texts.canvas);
+  languages.setAttribute('aria-label', texts.language);
+  languageLabel.textContent = texts.language;
+  help.textContent = texts.help;
+}
+
 /** Tempo máximo de espera pela fonte, em ms. Se chegar depois, o próximo quadro já a usa. */
 const FONT_PATIENCE = 5000;
 
 async function main(): Promise<void> {
   let muted = loadMuted();
-  const language = loadLanguage();
+  showPageTexts();
   const audio = new GameAudio(muted, language);
   const images: Partial<Images> = {};
   // Se a fonte falhar, o canvas usa a monospace do sistema.
@@ -62,15 +76,15 @@ async function main(): Promise<void> {
     new Promise((resolve) => setTimeout(resolve, FONT_PATIENCE)),
   ]);
   const assets = [...imageAssets(images), ...audio.assets()];
-  await showLoading(loading, (onChange) => new Loader(assets, onChange));
+  await showLoading(loading, texts.loading, (onChange) => new Loader(assets, onChange));
   await font;
 
   const game = new Game({ best: loadBest() });
-  const renderer = new Renderer(canvas, images as Images);
+  const renderer = new Renderer(canvas, images as Images, texts);
   let time = 0;
 
   const showMuted = (): void => {
-    muteButton.textContent = muted ? 'Som: desligado' : 'Som: ligado';
+    muteButton.textContent = muted ? texts.sound.off : texts.sound.on;
     muteButton.setAttribute('aria-pressed', String(muted));
   };
   const toggleMute = (): void => {
@@ -80,18 +94,32 @@ async function main(): Promise<void> {
     showMuted();
   };
 
+  const showFullscreen = (): void => {
+    const { enter, exit } = texts.fullscreen;
+    fullscreenButton.textContent = isFullscreen() ? exit : enter;
+  };
+
   const languageButtons = [...languages.querySelectorAll('button')];
-  const showLanguage = (chosen: Language): void => {
+  /** O que o jogo desenha na tela vem do `renderer`. O resto da página muda aqui. */
+  const showLanguage = (): void => {
+    showPageTexts();
+    showMuted();
+    showFullscreen();
     for (const button of languageButtons) {
-      button.setAttribute('aria-pressed', String(button.dataset.language === chosen));
+      button.setAttribute('aria-pressed', String(button.dataset.language === language));
     }
+  };
+  const setLanguage = (chosen: Language): void => {
+    language = chosen;
+    texts = TEXTS[chosen];
+    renderer.texts = texts;
+    audio.setLanguage(chosen);
+    saveLanguage(chosen);
+    showLanguage();
   };
   for (const button of languageButtons) {
     button.addEventListener('click', (event) => {
-      const chosen = button.dataset.language === 'en' ? 'en' : 'pt';
-      audio.setLanguage(chosen);
-      saveLanguage(chosen);
-      showLanguage(chosen);
+      setLanguage(button.dataset.language === 'en' ? 'en' : 'pt');
       // Depois de um clique com o mouse, devolve o espaço para o pulo.
       if (event.detail > 0) button.blur();
     });
@@ -105,27 +133,26 @@ async function main(): Promise<void> {
   const updateShareButton = (): void => {
     if (shareButton.hidden && game.canRestart && resultCanvas) {
       resultFile = toImageFile(resultCanvas);
-      shareButton.textContent = 'Compartilhar';
+      shareButton.textContent = texts.share.button;
     }
     shareButton.hidden = !game.canRestart;
   };
   const shareResult = async (): Promise<void> => {
     if (!resultFile) return;
-    const text = `Fiz ${game.score} pontos no Jump Geta. Consegue passar?`;
-    const outcome = await shareImage(resultFile, text);
-    if (outcome === 'saved') shareButton.textContent = 'Imagem salva';
+    const outcome = await shareImage(resultFile, texts.share.message(game.score));
+    if (outcome === 'saved') shareButton.textContent = texts.share.saved;
   };
 
   const reactions: Record<GameEvent, () => void> = {
     started: () => {
       audio.playMusic();
       void audio.playVoiceWhenReady('started', () => game.phase === 'playing');
-      status.textContent = 'Partida iniciada.';
+      status.textContent = texts.status.started;
     },
     resumed: () => {
       audio.playMusic();
       audio.playVoice('resumed');
-      status.textContent = 'Partida retomada.';
+      status.textContent = texts.status.resumed;
     },
     jumped: () => {
       audio.playVoice('jumped');
@@ -146,19 +173,19 @@ async function main(): Promise<void> {
     slashed: () => {
       audio.playSlash();
       audio.playVoice('slashed');
-      status.textContent = 'Ceci cortou o obstáculo. A katana está recarregando.';
+      status.textContent = texts.status.slashed;
     },
     charged: () => {
       audio.playMelody('charged');
       audio.playVoice('charged');
-      status.textContent = 'Katana carregada.';
+      status.textContent = texts.status.charged;
     },
     died: () => {
       audio.stopMusic();
       audio.playVoice('died');
       saveBest(game.best);
       resultCanvas = renderer.drawResult(game, time);
-      status.textContent = `Fim de jogo. ${game.score} pontos. Recorde: ${game.best}.`;
+      status.textContent = texts.status.died(game.score, game.best);
     },
   };
   const react = (events: GameEvent[]): void => {
@@ -174,7 +201,7 @@ async function main(): Promise<void> {
     audio.stopVoice();
     // A pessoa pode fechar a aba sem voltar para a partida.
     saveBest(game.best);
-    if (game.phase === 'paused') status.textContent = 'Jogo pausado.';
+    if (game.phase === 'paused') status.textContent = texts.status.paused;
     react([]);
   };
 
@@ -226,12 +253,11 @@ async function main(): Promise<void> {
     fullscreenButton.blur();
   });
   onScreenChange(() => {
-    fullscreenButton.textContent = isFullscreen() ? 'Sair da tela cheia' : 'Tela cheia';
+    showFullscreen();
     pause();
   });
 
-  showMuted();
-  showLanguage(language);
+  showLanguage();
   muteButton.hidden = false;
   loadingScreen.remove();
   react([]);
@@ -241,8 +267,9 @@ main().catch((error: unknown) => {
   console.error(error);
   // A tela de carregamento volta, caso o erro venha depois dela.
   stage.append(loadingScreen);
-  loading.text.textContent = 'Não foi possível abrir o jogo.';
+  loading.text.textContent = texts.loading.broken;
   loading.skip.hidden = true;
+  loading.retry.textContent = texts.loading.retry;
   loading.retry.hidden = false;
   loading.retry.onclick = () => {
     location.reload();

@@ -1,6 +1,3 @@
-/** Idiomas das falas. Cada um é uma pasta em `src/voices`. */
-export type Language = 'pt' | 'en';
-
 /** Eventos do jogo em que Ceci fala. */
 export type VoiceCue =
   | 'jumped'
