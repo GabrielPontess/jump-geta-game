@@ -1,6 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { STEP } from '../src/config';
-import { FixedStepper } from '../src/engine/loop';
+import { FixedStepper, startLoop } from '../src/engine/loop';
 
 function stepsIn(seconds: number, hz: number): number {
   const stepper = new FixedStepper(STEP);
@@ -30,5 +30,28 @@ describe('FixedStepper', () => {
 
   it('limita o salto depois de uma travada', () => {
     expect(new FixedStepper(STEP).advance(30)).toBeLessThanOrEqual(15);
+  });
+});
+
+describe('startLoop', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('descarta o tempo de uma espera quando pedido', () => {
+    let frame: (now: number) => void = () => undefined;
+    vi.stubGlobal('requestAnimationFrame', (next: typeof frame) => {
+      frame = next;
+    });
+    const update = vi.fn();
+    const skipElapsed = startLoop(0.01, update, () => undefined);
+    frame(0);
+    frame(15);
+    expect(update).toHaveBeenCalledTimes(1);
+    skipElapsed();
+    frame(400);
+    expect(update).toHaveBeenCalledTimes(1);
+    frame(420);
+    expect(update).toHaveBeenCalledTimes(3);
   });
 });

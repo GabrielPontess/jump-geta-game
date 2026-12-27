@@ -34,7 +34,8 @@ O `core` não conhece o navegador. Ele recebe comandos e tempo, e devolve evento
 - **Texto maior em tela estreita.** Ele cresce até 1,6 vez em relação à cena para continuar legível no celular.
 - **Celular deitado mostra mais cenário.** O jogo preenche a tela, de 4:3 a 21:9, sem esticar a arte. Os obstáculos nascem sempre além da tela mais larga, então a partida é igual em qualquer formato: só muda o quanto se vê antes.
 - **Tela cheia só onde o navegador deixa.** O iPhone não a oferece para páginas. Lá, basta deitar o aparelho.
-- **Tudo carregado antes de jogar.** Os sprites, os sons e a trilha são baixados e preparados na tela de carregamento, com até 3 tentativas por arquivo. Sem um sprite não há jogo. Sem um som, a pessoa escolhe. Depois de 15 s, dá para jogar sem esperar a trilha, que é quase 90% do download. Com o som desligado, ela só baixa ao religar. A saída de som também abre ali: no primeiro toque, ela travava o jogo por até 0,2 s.
+- **Tudo carregado antes de jogar.** Os sprites, os sons e a trilha são baixados e preparados na tela de carregamento, com até 3 tentativas por arquivo. Sem um sprite não há jogo. Sem um som, a pessoa escolhe. Depois de 15 s, dá para jogar sem esperar a trilha, que é quase 90% do download. Com o som desligado, ela só baixa ao religar.
+- **O som abre antes da partida.** Abrir a saída de som trava a página por uns 0,3 s e só pode ser feito em um gesto. Por isso, a primeira partida começa logo depois disso, e no toque, ao soltar o dedo. A trava fica na tela inicial, e não no meio do jogo.
 - **Imagem do resultado feita no navegador.** Fica pronta antes do clique, porque o Safari pode barrar o menu de compartilhar se ele demorar a abrir. No computador, ou sem esse menu, a imagem é baixada.
 
 ## Comandos

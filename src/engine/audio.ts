@@ -41,8 +41,8 @@ const DECODE_RATE = 44_100;
  * A trilha usa um elemento de áudio, que não precisa decodificar a música inteira antes.
  */
 export class GameAudio {
-  /** Aberta durante o carregamento: no primeiro toque, travaria o começo da partida. */
-  private readonly context = openOutput();
+  private context: AudioContext | undefined;
+  private opened = false;
   private readonly buffers = new Map<Effect, AudioBuffer>();
   private readonly voices = new Map<string, AudioBuffer[]>();
   private readonly lastLine = new Map<VoiceCue, number>();
@@ -101,8 +101,19 @@ export class GameAudio {
     return [...effects, ...voices, music];
   }
 
-  /** Chame em um gesto da pessoa: antes disso, o navegador bloqueia o som. */
+  /** Se `unlock` já foi chamado. */
+  get isOpen(): boolean {
+    return this.opened;
+  }
+
+  /**
+   * Chame em um gesto da pessoa: antes disso, o navegador bloqueia o som. A primeira vez pode
+   * travar a página por uns 0,3 s. Aberta antes do gesto, a saída não trava, mas os sons
+   * demoram 1 s ou mais para funcionar.
+   */
   unlock(): void {
+    if (!this.opened) this.context = openOutput();
+    this.opened = true;
     if (this.context?.state === 'running') this.wake();
     else this.context?.resume().then(this.wake, ignore);
     if (this.musicWanted && this.music.paused) this.playMusic();
@@ -240,7 +251,7 @@ export class GameAudio {
   }
 }
 
-/** Fica em silêncio até `unlock`. Sem saída de som no aparelho, o jogo segue mudo. */
+/** Sem saída de som no aparelho, o jogo segue mudo. */
 function openOutput(): AudioContext | undefined {
   try {
     return new AudioContext();

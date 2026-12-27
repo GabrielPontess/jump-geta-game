@@ -13,6 +13,7 @@ Aprovado em 27/12/2026.
 - Sprite falhou: "Tentar de novo". Som falhou: também "Jogar assim mesmo".
 - Depois de 15 s, se só faltar a trilha: "Jogar sem esperar a música". Ela entra quando chegar.
 - Com o som desligado, a trilha não baixa. Ao religar, ela baixa.
+- No primeiro comando, o som abre ainda na tela inicial, e a partida começa em seguida.
 - Se o próprio script falhar, a tela avisa e oferece recarregar.
 
 Fora do escopo: jogar offline.

@@ -150,13 +150,29 @@ async function main(): Promise<void> {
     react([]);
   };
 
+  const skipElapsed = startLoop(
+    STEP,
+    () => {
+      if (game.phase !== 'paused' && game.phase !== 'resuming') time += STEP;
+      react(game.update(STEP));
+    },
+    (lag) => {
+      renderer.draw(game, time, lag);
+    },
+  );
+
   listenInput({
     press: () => {
+      // A primeira partida espera o som abrir, para a trava ficar na tela inicial.
+      if (!audio.isOpen) return false;
       react(game.press());
+      return true;
     },
     toggleMute,
     gesture: () => {
+      const isFirst = !audio.isOpen;
       audio.unlock();
+      if (isFirst) skipElapsed();
     },
     togglePause: () => {
       if (game.phase === 'paused') react(game.press());
@@ -190,16 +206,6 @@ async function main(): Promise<void> {
   muteButton.hidden = false;
   loadingScreen.remove();
   react([]);
-  startLoop(
-    STEP,
-    () => {
-      if (game.phase !== 'paused' && game.phase !== 'resuming') time += STEP;
-      react(game.update(STEP));
-    },
-    (lag) => {
-      renderer.draw(game, time, lag);
-    },
-  );
 }
 
 main().catch((error: unknown) => {

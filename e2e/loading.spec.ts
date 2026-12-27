@@ -52,25 +52,23 @@ test('baixa tudo antes de liberar o jogo, e a partida já começa com som', asyn
   expect(requests.filter((url) => /\.(mp3|png)$/.test(url))).toEqual([]);
 });
 
-test('abre a saída de som no carregamento, e não no primeiro toque', async ({ page, isMobile }) => {
+test('a partida só começa depois que a saída de som abre', async ({ page, isMobile }) => {
   await page.addInitScript(() => {
-    const opened = { count: 0 };
-    Object.assign(window, { opened });
+    const phases: (string | undefined)[] = [];
+    Object.assign(window, { phases });
     window.AudioContext = class extends AudioContext {
       constructor() {
         super();
-        opened.count++;
+        phases.push(document.getElementById('stage')?.dataset.phase);
       }
     };
   });
-  const opened = () =>
-    page.evaluate(() => (window as unknown as { opened: { count: number } }).opened.count);
   await page.goto('./');
   await expect(stage(page)).toHaveAttribute('data-phase', 'ready', { timeout: 15_000 });
-  expect(await opened()).toBe(1);
   await press(page, isMobile);
   await expect(stage(page)).toHaveAttribute('data-phase', 'playing');
-  expect(await opened()).toBe(1);
+  const phases = await page.evaluate(() => (window as unknown as { phases: string[] }).phases);
+  expect(phases).toEqual(['ready']);
 });
 
 test('com a trilha lenta, dá para jogar sem ela, e ela entra depois', async ({

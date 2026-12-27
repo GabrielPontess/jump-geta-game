@@ -21,8 +21,15 @@ export class FixedStepper {
   }
 }
 
-/** Roda a simulação em passo fixo, então o jogo é igual em telas de 60 e 144 Hz. */
-export function startLoop(step: number, update: () => void, render: (lag: number) => void): void {
+/**
+ * Roda a simulação em passo fixo, então o jogo é igual em telas de 60 e 144 Hz. Devolve uma
+ * função que descarta o tempo desde o último quadro, para uma espera não virar salto.
+ */
+export function startLoop(
+  step: number,
+  update: () => void,
+  render: (lag: number) => void,
+): () => void {
   const stepper = new FixedStepper(step);
   let last: number | undefined;
 
@@ -34,4 +41,7 @@ export function startLoop(step: number, update: () => void, render: (lag: number
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
+  return () => {
+    last = undefined;
+  };
 }

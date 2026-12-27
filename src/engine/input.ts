@@ -1,5 +1,6 @@
 interface InputHandlers {
-  press: () => void;
+  /** Devolve se o comando valeu. Se não, no toque, tenta de novo ao soltar o dedo. */
+  press: () => boolean;
   toggleMute: () => void;
   togglePause: () => void;
   /** Gesto que libera o áudio. No toque, o navegador só aceita ao soltar o dedo. */
@@ -29,10 +30,16 @@ export function listenInput(handlers: InputHandlers): void {
     }
   });
 
+  let pressOnRelease = false;
   window.addEventListener('pointerdown', (event) => {
-    if (event.isPrimary && event.button === 0 && !isButton(event.target)) handlers.press();
+    const isPress = event.isPrimary && event.button === 0 && !isButton(event.target);
+    pressOnRelease = isPress && !handlers.press();
   });
-  window.addEventListener('pointerup', handlers.gesture);
+  window.addEventListener('pointerup', () => {
+    handlers.gesture();
+    if (pressOnRelease) handlers.press();
+    pressOnRelease = false;
+  });
 
   window.addEventListener('blur', handlers.blur);
   document.addEventListener('visibilitychange', () => {

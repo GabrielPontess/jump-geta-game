@@ -8,6 +8,8 @@ export default defineConfig({
   // Mais navegadores ao mesmo tempo disputam CPU e deixam o jogo lento durante o teste.
   workers: 3,
   forbidOnly: Boolean(process.env.CI),
+  // O jogo só abre depois de baixar tudo, e a trilha demora em máquina carregada.
+  expect: { timeout: 15_000 },
   use: { baseURL: url, trace: 'retain-on-failure' },
   projects: [
     { name: 'desktop', use: devices['Desktop Chrome'] },
