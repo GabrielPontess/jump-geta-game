@@ -68,8 +68,8 @@ O projeto fica em repositório próprio.
 | Parte                                                            | Origem         |
 | ---------------------------------------------------------------- | -------------- |
 | Loop, pulo, obstáculos, gemas, recorde, tela cheia, compartilhar | Jump Tails     |
-| Katana, animações de Ceci e sons do corte                        | Novo           |
-| Demais sons, trilha, cenário e obstáculos                        | Ainda a trocar |
+| Katana, animações de Ceci, falas e sons                          | Novo           |
+| Trilha                                                           | Ainda a trocar |
 
 Seguem valendo as decisões da [arquitetura do Jump Tails](arquitetura.md): regras separadas do navegador, passo fixo e sorteio controlado, para testar partidas inteiras sem abrir a tela.
 

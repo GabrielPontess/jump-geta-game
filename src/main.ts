@@ -101,10 +101,10 @@ async function main(): Promise<void> {
       status.textContent = 'Partida retomada.';
     },
     jumped: () => {
-      audio.playJump(false);
+      audio.playVoice('jumped');
     },
     doubleJumped: () => {
-      audio.playJump(true);
+      audio.playVoice('doubleJumped');
     },
     gemCollected: () => {
       audio.playMelody('gem');
@@ -114,7 +114,7 @@ async function main(): Promise<void> {
       audio.playVoice('goldCollected');
     },
     recordBeaten: () => {
-      if (!audio.playVoice('recordBeaten')) audio.play('record');
+      audio.playVoice('recordBeaten');
     },
     slashed: () => {
       audio.playSlash();
@@ -128,7 +128,7 @@ async function main(): Promise<void> {
     },
     died: () => {
       audio.stopMusic();
-      if (!audio.playVoice('died')) audio.play('death');
+      audio.playVoice('died');
       saveBest(game.best);
       resultCanvas = renderer.drawResult(game, time);
       status.textContent = `Fim de jogo. ${game.score} pontos. Recorde: ${game.best}.`;

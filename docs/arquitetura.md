@@ -27,7 +27,7 @@ O `core` não conhece o navegador. Ele recebe comandos e tempo, e devolve evento
 - **Katana automática.** Carregada, ela transforma a batida em corte. Recarrega em 10 s e só gasta em colisão de verdade. Os testes de sobrevivência exigem zero cortes, para a katana não esconder um obstáculo impossível.
 - **Parada no corte.** O mundo para por 0,06 s, mas o pulo apertado nesse instante vale.
 - **Duas corridas.** Ceci troca de estilo sempre que volta a correr depois de um pulo ou de um corte.
-- **Uma fala por vez.** Ceci não interrompe a si mesma, só o início e a derrota cortam a fala anterior. Os sons de pulo dão lugar a qualquer fala. A mesma fala não sai duas vezes seguidas no mesmo evento. Sem arquivo de fala, tocam os sons de antes.
+- **Uma fala por vez.** Ceci não interrompe a si mesma, só o início e a derrota cortam a fala anterior. Os sons de pulo dão lugar a qualquer fala. A mesma fala não sai duas vezes seguidas no mesmo evento.
 - **Sorteio por parâmetro.** Os testes repetem sempre a mesma partida.
 - **Cena em 400x300, ampliada de uma vez.** Cada pixel da arte tem o mesmo tamanho na tela. O texto é desenhado depois, na resolução real.
 - **Céu parado e largo.** Ele cobre a tela mais larga sem repetir, para existir uma lua só. Ruínas, cemitério e chão andam em velocidades diferentes, e a névoa clara já vem pintada nas camadas, para Ceci aparecer bem.

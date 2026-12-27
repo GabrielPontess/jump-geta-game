@@ -44,7 +44,7 @@ test('baixa tudo antes de liberar o jogo, e a partida já começa com som', asyn
   await expect(stage(page)).toHaveAttribute('data-phase', 'ready', { timeout: 15_000 });
   await expect(loading(page)).toBeHidden();
   await expect(button(page, 'Som: ligado')).toBeVisible();
-  expect(requests.filter((url) => url.endsWith('.mp3'))).toHaveLength(29);
+  expect(requests.filter((url) => url.endsWith('.mp3'))).toHaveLength(26);
 
   requests.length = 0;
   await press(page, isMobile);
@@ -117,7 +117,7 @@ test('sem um sprite não há jogo, e tentar de novo resolve', async ({ page }) =
 });
 
 test('sem um som, dá para jogar assim mesmo', async ({ page, isMobile }) => {
-  await page.route('**/no.mp3', (route) => route.fulfill({ status: 404 }));
+  await page.route('**/died-1-*.mp3', (route) => route.fulfill({ status: 404 }));
   await page.goto('./');
   await expect(text(page)).toHaveText('Alguns sons não carregaram.', { timeout: 15_000 });
   await expect(button(page, 'Tentar de novo')).toBeVisible();

@@ -2,10 +2,6 @@ import { assetUrl } from './assets';
 import type { Asset } from './loader';
 import { firstSound, pickLine, VOICE_URLS, type VoiceCue } from './voices';
 
-const EFFECTS = { jump: 'no.mp3', death: 'screaming.mp3', record: 'got-it.mp3' } as const;
-
-export type Effect = keyof typeof EFFECTS;
-
 /** Notas dos sons gerados por código, em Hz. */
 const MELODIES = {
   gem: [988, 1319],
@@ -43,7 +39,6 @@ const DECODE_RATE = 44_100;
 export class GameAudio {
   private context: AudioContext | undefined;
   private opened = false;
-  private readonly buffers = new Map<Effect, AudioBuffer>();
   private readonly voices = new Map<string, AudioBuffer[]>();
   private readonly lastLine = new Map<VoiceCue, number>();
   private wake: () => void = ignore;
@@ -71,9 +66,6 @@ export class GameAudio {
         use(await decode(data));
       },
     });
-    const effects = (Object.keys(EFFECTS) as Effect[]).map((name) =>
-      sound(assetUrl(`audio/${EFFECTS[name]}`), (buffer) => this.buffers.set(name, buffer)),
-    );
     const voices = [...VOICE_URLS].flatMap(([cue, urls]) =>
       urls.map((url) =>
         sound(url, (buffer) => this.voices.set(cue, [...(this.voices.get(cue) ?? []), buffer])),
@@ -84,7 +76,7 @@ export class GameAudio {
     };
     if (this.muted) {
       streamMusic();
-      return [...effects, ...voices];
+      return voices;
     }
     const music: Asset = {
       group: 'music',
@@ -98,7 +90,7 @@ export class GameAudio {
       // Última chance: tocar enquanto baixa.
       giveUp: streamMusic,
     };
-    return [...effects, ...voices, music];
+    return [...voices, music];
   }
 
   /** Se `unlock` já foi chamado. */
@@ -127,27 +119,16 @@ export class GameAudio {
     } else if (this.musicWanted) this.playMusic();
   }
 
-  /** `rate` acima de 1 deixa o som mais agudo e mais curto. */
-  play(effect: Effect, rate = 1): void {
-    const buffer = this.buffers.get(effect);
-    if (this.muted || !buffer || this.context?.state !== 'running') return;
-    const source = this.context.createBufferSource();
-    source.buffer = buffer;
-    source.playbackRate.value = rate;
-    source.connect(this.context.destination);
-    source.start();
-  }
-
-  /** Ceci diz uma das falas do evento. Devolve se ela falou, para quem chama ter outra opção. */
-  playVoice(cue: VoiceCue): boolean {
+  /** Ceci diz uma das falas do evento, a não ser que já esteja no meio de outra. */
+  playVoice(cue: VoiceCue): void {
     const { context } = this;
     const lines = this.voices.get(cue);
-    if (this.muted || !lines || context?.state !== 'running') return false;
+    if (this.muted || !lines || context?.state !== 'running') return;
     const busy = this.speaking && !GRUNTS.includes(this.speaking.cue);
-    if (busy && !URGENT.includes(cue)) return false;
+    if (busy && !URGENT.includes(cue)) return;
     const line = pickLine(lines.length, this.lastLine.get(cue));
     const buffer = lines[line];
-    if (!buffer) return false;
+    if (!buffer) return;
 
     this.stopVoice();
     const source = context.createBufferSource();
@@ -160,14 +141,6 @@ export class GameAudio {
     source.start(0, firstSound(buffer.getChannelData(0)) / buffer.sampleRate);
     this.speaking = { cue, source };
     this.lastLine.set(cue, line);
-    return true;
-  }
-
-  /** Durante uma fala, Ceci pula calada. Sem os sons de esforço, toca o efeito de pulo. */
-  playJump(isDouble: boolean): void {
-    const cue = isDouble ? 'doubleJumped' : 'jumped';
-    if (this.voices.has(cue)) this.playVoice(cue);
-    else this.play('jump', isDouble ? 1.25 : 1);
   }
 
   /** No primeiro gesto, a partida começa um pouco antes de o navegador liberar o som. */
