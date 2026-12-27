@@ -28,7 +28,7 @@ const VOICE_PATIENCE = 1500;
 
 const MUSIC_URL = assetUrl('audio/soundtrack.mp3');
 /** Tamanhos aproximados, em bytes, para a barra de carregamento. */
-const MUSIC_SIZE = 3_150_000;
+const MUSIC_SIZE = 4_150_000;
 const SOUND_SIZE = 13_000;
 const DECODE_RATE = 44_100;
 

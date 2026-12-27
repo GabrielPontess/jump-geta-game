@@ -65,11 +65,11 @@ A stack continua a mesma: TypeScript, Vite e Canvas 2D, com Vitest, Playwright e
 
 O projeto fica em repositório próprio.
 
-| Parte                                                            | Origem         |
-| ---------------------------------------------------------------- | -------------- |
-| Loop, pulo, obstáculos, gemas, recorde, tela cheia, compartilhar | Jump Tails     |
-| Katana, animações de Ceci, falas e sons                          | Novo           |
-| Trilha                                                           | Ainda a trocar |
+| Parte                                                            | Origem     |
+| ---------------------------------------------------------------- | ---------- |
+| Loop, pulo, obstáculos, gemas, recorde, tela cheia, compartilhar | Jump Tails |
+| Katana, animações de Ceci, falas e sons                          | Novo       |
+| Trilha                                                           | Pixabay    |
 
 Seguem valendo as decisões da [arquitetura do Jump Tails](arquitetura.md): regras separadas do navegador, passo fixo e sorteio controlado, para testar partidas inteiras sem abrir a tela.
 
