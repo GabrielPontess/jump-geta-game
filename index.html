@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Corra, pule e bata o seu recorde. Jogo de navegador em TypeScript e Canvas."
+    />
+    <meta name="theme-color" content="#1f2b57" />
+    <link rel="icon" type="image/png" href="/assets/images/icon.png" />
+    <title>Jump Geta!</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <script>
+      // Se o script do jogo não baixar, só este aqui pode avisar.
+      addEventListener(
+        'error',
+        (event) => {
+          if (!(event.target instanceof HTMLScriptElement)) return;
+          const warn = () => {
+            const retry = document.getElementById('loading-retry');
+            document.getElementById('loading-text').textContent = 'Não foi possível abrir o jogo.';
+            retry.hidden = false;
+            retry.onclick = () => location.reload();
+          };
+          if (document.readyState === 'loading') addEventListener('DOMContentLoaded', warn);
+          else warn();
+        },
+        true,
+      );
+    </script>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <main id="stage" class="stage">
+      <canvas
+        id="game"
+        role="img"
+        aria-label="Jump Geta: pule as caixas, os espinhos e os gambás, e fique no chão quando a águia passar"
+      ></canvas>
+      <button id="mute" class="mute" type="button" aria-pressed="false" hidden>Som: ligado</button>
+      <button id="share" class="share" type="button" hidden>Compartilhar</button>
+      <div id="loading" class="loading">
+        <h1>Jump Geta!</h1>
+        <div class="loading-progress">
+          <div
+            id="loading-bar"
+            class="loading-bar"
+            role="progressbar"
+            aria-label="Carregamento"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          ></div>
+          <span id="loading-percent" aria-hidden="true">0%</span>
+        </div>
+        <p id="loading-text" role="status">Carregando...</p>
+        <div class="loading-choices">
+          <button id="loading-retry" type="button" hidden>Tentar de novo</button>
+          <button id="loading-skip" type="button" hidden>Jogar assim mesmo</button>
+        </div>
+      </div>
+    </main>
+    <button id="fullscreen" class="fullscreen" type="button" hidden>Tela cheia</button>
+    <p class="help">Espaço, seta para cima ou toque para pular. P pausa. M liga e desliga o som.</p>
+    <p id="status" class="visually-hidden" role="status"></p>
+  </body>
+</html>

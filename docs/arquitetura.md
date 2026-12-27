@@ -1,0 +1,58 @@
+# Como o Jump Geta funciona
+
+## Pastas
+
+```
+src/
+  core/     regras: pulo, katana, obstáculos, gemas, colisão, dificuldade e placar
+  engine/   navegador: loop, comandos, áudio, imagens, carregamento, compartilhamento e armazenamento
+  render/   desenho no canvas
+  config.ts todos os números do jogo
+  main.ts   liga as partes
+```
+
+O `core` não conhece o navegador. Ele recebe comandos e tempo, e devolve eventos como `jumped` e `died`. O `main.ts` reage aos eventos com som e texto. O ESLint barra o uso de DOM dentro do `core`.
+
+## Decisões
+
+- **Passo fixo de 1/60 s.** O jogo roda igual em telas de 60 e 144 Hz.
+- **Desenho entre dois passos.** Cada quadro recua as posições conforme o tempo que falta para o próximo passo. Sem isso, a 144 Hz, mais da metade dos quadros repetia a imagem anterior.
+- **Pulo definido por altura e duração.** Gravidade e impulso são calculados, então dá para ajustar o pulo sem tentativa e erro.
+- **Distância mínima proporcional à velocidade.** Sempre há tempo de pousar e pular de novo. Um jogador automático sobrevive 2 minutos nos testes para conferir isso.
+- **Pulo guardado.** Apertar até 0,1 s antes de pousar conta: Ceci pula assim que toca o chão.
+- **Volta da pausa com contagem.** São 3 s com tudo parado, para a pessoa se localizar.
+- **Obstáculos altos entram aos poucos.** A pilha de 2 caixas aparece aos 15 s e a de 3 aos 30 s. A de 3 só passa com o pulo duplo, e um teste tenta todos os pulos simples para garantir.
+- **Nem tudo pede pulo.** A águia entra aos 20 s e passa por cima de quem fica no chão. Os testes conferem que nenhum pulo simples passa por cima dela.
+- **Gemas são opcionais.** Cada segundo vale 10 pontos, a gema roxa vale 5 e a dourada, 25. Todo obstáculo com gema passa com o pulo simples. Os testes conferem que a dourada exige o duplo e que dá para buscá-la e continuar vivo.
+- **Katana automática.** Carregada, ela transforma a batida em corte. Recarrega em 10 s e só gasta em colisão de verdade. Os testes de sobrevivência exigem zero cortes, para a katana não esconder um obstáculo impossível.
+- **Parada no corte.** O mundo para por 0,06 s, mas o pulo apertado nesse instante vale.
+- **Duas corridas.** Ceci troca de estilo sempre que volta a correr depois de um pulo ou de um corte.
+- **Uma fala por vez.** Ceci não interrompe a si mesma, só o início e a derrota cortam a fala anterior. Os sons de pulo dão lugar a qualquer fala. A mesma fala não sai duas vezes seguidas no mesmo evento. Sem arquivo de fala, tocam os sons de antes.
+- **Sorteio por parâmetro.** Os testes repetem sempre a mesma partida.
+- **Cena em 400x300, ampliada de uma vez.** Cada pixel da arte tem o mesmo tamanho na tela. O texto é desenhado depois, na resolução real.
+- **Céu parado e largo.** Ele cobre a tela mais larga sem repetir, para existir uma lua só. Ruínas, cemitério e chão andam em velocidades diferentes, e a névoa clara já vem pintada nas camadas, para Ceci aparecer bem.
+- **Texto maior em tela estreita.** Ele cresce até 1,6 vez em relação à cena para continuar legível no celular.
+- **Celular deitado mostra mais cenário.** O jogo preenche a tela, de 4:3 a 21:9, sem esticar a arte. Os obstáculos nascem sempre além da tela mais larga, então a partida é igual em qualquer formato: só muda o quanto se vê antes.
+- **Tela cheia só onde o navegador deixa.** O iPhone não a oferece para páginas. Lá, basta deitar o aparelho.
+- **Tudo carregado antes de jogar.** Os sprites, os sons e a trilha são baixados e preparados na tela de carregamento, com até 3 tentativas por arquivo. Sem um sprite não há jogo. Sem um som, a pessoa escolhe. Depois de 15 s, dá para jogar sem esperar a trilha, que é quase 90% do download. Com o som desligado, ela só baixa ao religar. A saída de som também abre ali: no primeiro toque, ela travava o jogo por até 0,2 s.
+- **Imagem do resultado feita no navegador.** Fica pronta antes do clique, porque o Safari pode barrar o menu de compartilhar se ele demorar a abrir. No computador, ou sem esse menu, a imagem é baixada.
+
+## Comandos
+
+| Comando             | O que faz                                         |
+| ------------------- | ------------------------------------------------- |
+| `npm test`          | Testes das regras do jogo                         |
+| `npm run test:e2e`  | Joga o build no navegador, desktop e celular      |
+| `npm run lint`      | ESLint e Prettier                                 |
+| `npm run typecheck` | Checagem de tipos                                 |
+| `npm run build`     | Gera a versão final em `dist/`                    |
+| `npm run sprites`   | Refaz os spritesheets a partir de `assets-source` |
+| `npm run voices`    | Gera com a ElevenLabs as falas que faltam         |
+
+As falas ficam em `src/voices`, e os textos, em `scripts/build-voices.mjs`. Para refazer uma, `npm run voices -- slashed-2`. O script lê `ELEVENLABS_API_KEY` do `.env`, que não vai para o repositório nem para o jogo.
+
+Para os testes de navegador, rode antes `npx playwright install chromium`.
+
+## Origem
+
+O jogo parte do código do [Jump Tails](https://github.com/GabrielPontess/jump-tails-game), projeto anterior do mesmo autor. A katana é a primeira regra própria. Também mudaram a personagem, os textos e as animações.

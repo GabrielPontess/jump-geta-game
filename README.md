@@ -1,0 +1,26 @@
+# Jump Geta!
+
+Corrida infinita no navegador, em TypeScript e Canvas, sem motor de jogo.
+
+**[Jogar](https://gabrielpontess.github.io/jump-geta-game/)**
+
+Espaço, clique ou toque para pular. De novo no ar, pulo duplo. Carregada, a katana corta sozinha uma batida e leva 10 s para recarregar. `P` pausa. No celular, deite o aparelho ou use o botão de tela cheia. `M` liga e desliga o som.
+
+## Rodar
+
+Precisa do Node 22.12 ou mais novo.
+
+```
+npm install
+npm run dev
+```
+
+## Mais
+
+- [Como funciona](docs/arquitetura.md): arquitetura, decisões, testes e origem
+- [Conceito](docs/whitepaper.md): a ideia do jogo e a mecânica da katana
+- [Ideias](docs/ideias.md): próximos passos possíveis
+
+## Créditos
+
+Os sons e a trilha são provisórios, vieram do Jump Tails e pertencem aos seus autores: precisam ser trocados antes de publicar. Obstáculos, inimigos e gemas: [Sunny Land](https://ansimuz.itch.io/sunny-land-pixel-game-art). Lua, cemitério, árvore e piso: [GothicVania Cemetery](https://opengameart.org/node/85024) e [GothicVania Church](https://opengameart.org/content/gothicvania-church-pack), com cores alteradas. Os três pacotes são de Luis Zuno (CC0). Catedral, pagode e torii: arte própria. Fonte: [Press Start 2P](https://fonts.google.com/specimen/Press+Start+2P) (OFL).
