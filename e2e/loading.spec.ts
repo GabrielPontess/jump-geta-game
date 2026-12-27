@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
 const stage = (page: Page) => page.locator('#stage');
@@ -44,7 +45,11 @@ test('baixa tudo antes de liberar o jogo, e a partida já começa com som', asyn
   await expect(stage(page)).toHaveAttribute('data-phase', 'ready', { timeout: 15_000 });
   await expect(loading(page)).toBeHidden();
   await expect(button(page, 'Som: ligado')).toBeVisible();
-  expect(requests.filter((url) => url.endsWith('.mp3'))).toHaveLength(26);
+  // Conta os áudios do build, para o teste não mudar a cada fala nova.
+  const sources = readdirSync('dist', { recursive: true, encoding: 'utf8' });
+  const tracks = sources.filter((file) => file.endsWith('.mp3'));
+  expect(tracks.length).toBeGreaterThan(0);
+  expect(requests.filter((url) => url.endsWith('.mp3'))).toHaveLength(tracks.length);
 
   requests.length = 0;
   await press(page, isMobile);

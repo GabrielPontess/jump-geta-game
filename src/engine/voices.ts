@@ -1,3 +1,6 @@
+/** Idiomas das falas. Cada um é uma pasta em `src/voices`. */
+export type Language = 'pt' | 'en';
+
 /** Eventos do jogo em que Ceci fala. */
 export type VoiceCue =
   | 'jumped'
@@ -11,17 +14,20 @@ export type VoiceCue =
   | 'died';
 
 /** Só entram os arquivos que existem: sem falas geradas, o jogo roda igual. */
-const FILES = import.meta.glob<string>('../voices/*.mp3', {
+const FILES = import.meta.glob<string>('../voices/**/*.mp3', {
   eager: true,
   query: '?url',
   import: 'default',
 });
 
-/** Agrupa os endereços por evento. O nome do arquivo é `evento-número.mp3`. */
+/**
+ * Agrupa os endereços por idioma e evento, como `pt/died`. Os sons de pulo servem para os dois
+ * idiomas, ficam fora das pastas e levam só o evento, como `jumped`.
+ */
 export function groupByCue(files: Record<string, string>): Map<string, string[]> {
   const groups = new Map<string, string[]>();
   for (const [path, url] of Object.entries(files)) {
-    const cue = /([^/]+)-\d+\.mp3$/.exec(path)?.[1];
+    const cue = /voices\/(.+)-\d+\.mp3$/.exec(path)?.[1];
     if (cue) groups.set(cue, [...(groups.get(cue) ?? []), url]);
   }
   return groups;

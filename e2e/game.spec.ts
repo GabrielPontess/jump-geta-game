@@ -132,6 +132,26 @@ test('o botão de som não faz pular e a escolha fica salva', async ({ page }) =
   await expect(page.getByRole('button', { name: 'Som: desligado' })).toBeVisible();
 });
 
+test('a voz começa em português, e a escolha de idioma fica salva', async ({ page }) => {
+  const portuguese = page.getByRole('button', { name: 'Português do Brasil' });
+  const english = page.getByRole('button', { name: 'Inglês dos Estados Unidos' });
+  await page.goto('./');
+  await expect(stage(page)).toHaveAttribute('data-phase', 'ready');
+  await expect(portuguese).toHaveAttribute('aria-pressed', 'true');
+  await expect(english).toHaveAttribute('aria-pressed', 'false');
+
+  await english.click();
+  await expect(english).toHaveAttribute('aria-pressed', 'true');
+  await expect(portuguese).toHaveAttribute('aria-pressed', 'false');
+  await expect(stage(page)).toHaveAttribute('data-phase', 'ready');
+
+  await page.reload();
+  await expect(english).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Space');
+  await expect(stage(page)).toHaveAttribute('data-phase', 'playing');
+  await expect(english).toBeHidden();
+});
+
 test('o jogo cabe na tela', async ({ page }) => {
   await page.goto('./');
   const fits = await page.evaluate(

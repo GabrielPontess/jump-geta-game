@@ -14,7 +14,15 @@ import { Loader } from './engine/loader';
 import { showLoading } from './engine/loading-screen';
 import { startLoop } from './engine/loop';
 import { shareImage, toImageFile } from './engine/share';
-import { loadBest, loadMuted, saveBest, saveMuted } from './engine/storage';
+import {
+  loadBest,
+  loadLanguage,
+  loadMuted,
+  saveBest,
+  saveLanguage,
+  saveMuted,
+} from './engine/storage';
+import type { Language } from './engine/voices';
 import { Renderer } from './render/renderer';
 import { FONT } from './render/text';
 
@@ -29,6 +37,7 @@ const canvas = element('game', HTMLCanvasElement);
 const muteButton = element('mute', HTMLButtonElement);
 const shareButton = element('share', HTMLButtonElement);
 const fullscreenButton = element('fullscreen', HTMLButtonElement);
+const languages = element('languages', HTMLElement);
 const status = element('status', HTMLElement);
 const loadingScreen = element('loading', HTMLElement);
 const loading = {
@@ -44,7 +53,8 @@ const FONT_PATIENCE = 5000;
 
 async function main(): Promise<void> {
   let muted = loadMuted();
-  const audio = new GameAudio(muted);
+  const language = loadLanguage();
+  const audio = new GameAudio(muted, language);
   const images: Partial<Images> = {};
   // Se a fonte falhar, o canvas usa a monospace do sistema.
   const font = Promise.race([
@@ -69,6 +79,23 @@ async function main(): Promise<void> {
     saveMuted(muted);
     showMuted();
   };
+
+  const languageButtons = [...languages.querySelectorAll('button')];
+  const showLanguage = (chosen: Language): void => {
+    for (const button of languageButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.language === chosen));
+    }
+  };
+  for (const button of languageButtons) {
+    button.addEventListener('click', (event) => {
+      const chosen = button.dataset.language === 'en' ? 'en' : 'pt';
+      audio.setLanguage(chosen);
+      saveLanguage(chosen);
+      showLanguage(chosen);
+      // Depois de um clique com o mouse, devolve o espaço para o pulo.
+      if (event.detail > 0) button.blur();
+    });
+  }
 
   /** Cena do momento da batida, desenhada na derrota. */
   let resultCanvas: HTMLCanvasElement | undefined;
@@ -137,6 +164,7 @@ async function main(): Promise<void> {
   const react = (events: GameEvent[]): void => {
     for (const event of events) reactions[event]();
     stage.dataset.phase = game.phase;
+    languages.hidden = game.phase !== 'ready';
     updateShareButton();
   };
 
@@ -203,6 +231,7 @@ async function main(): Promise<void> {
   });
 
   showMuted();
+  showLanguage(language);
   muteButton.hidden = false;
   loadingScreen.remove();
   react([]);

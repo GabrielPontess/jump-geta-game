@@ -1,3 +1,5 @@
+import type { Language } from './voices';
+
 /** `localStorage` lança erro quando o navegador bloqueia dados do site. O jogo segue sem salvar. */
 function read(key: string): string | null {
   try {
@@ -17,6 +19,7 @@ function write(key: string, value: string): void {
 
 const BEST_KEY = 'jump-geta:best';
 const MUTED_KEY = 'jump-geta:muted';
+const LANGUAGE_KEY = 'jump-geta:language';
 
 export function loadBest(): number {
   const best = Number(read(BEST_KEY));
@@ -34,4 +37,13 @@ export function loadMuted(): boolean {
 
 export function saveMuted(muted: boolean): void {
   write(MUTED_KEY, String(muted));
+}
+
+/** Português, a não ser que a pessoa tenha escolhido inglês. */
+export function loadLanguage(): Language {
+  return read(LANGUAGE_KEY) === 'en' ? 'en' : 'pt';
+}
+
+export function saveLanguage(language: Language): void {
+  write(LANGUAGE_KEY, language);
 }

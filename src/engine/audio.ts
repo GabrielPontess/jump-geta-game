@@ -1,6 +1,6 @@
 import { assetUrl } from './assets';
 import type { Asset } from './loader';
-import { firstSound, pickLine, VOICE_URLS, type VoiceCue } from './voices';
+import { firstSound, pickLine, VOICE_URLS, type Language, type VoiceCue } from './voices';
 
 /** Notas dos sons gerados por código, em Hz. */
 const MELODIES = {
@@ -50,7 +50,10 @@ export class GameAudio {
   private readonly music = new Audio();
   private musicWanted = false;
 
-  constructor(private muted: boolean) {
+  constructor(
+    private muted: boolean,
+    private language: Language,
+  ) {
     this.music.preload = 'none';
     this.music.loop = true;
     this.music.volume = 0.25;
@@ -119,10 +122,17 @@ export class GameAudio {
     } else if (this.musicWanted) this.playMusic();
   }
 
+  /** As falas dos dois idiomas já estão na memória, então a troca vale na hora. */
+  setLanguage(language: Language): void {
+    this.language = language;
+    this.lastLine.clear();
+    this.stopVoice();
+  }
+
   /** Ceci diz uma das falas do evento, a não ser que já esteja no meio de outra. */
   playVoice(cue: VoiceCue): void {
     const { context } = this;
-    const lines = this.voices.get(cue);
+    const lines = this.voices.get(`${this.language}/${cue}`) ?? this.voices.get(cue);
     if (this.muted || !lines || context?.state !== 'running') return;
     const busy = this.speaking && !GRUNTS.includes(this.speaking.cue);
     if (busy && !URGENT.includes(cue)) return;

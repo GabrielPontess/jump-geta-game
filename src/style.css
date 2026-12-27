@@ -71,6 +71,39 @@ canvas {
   translate: -50%;
 }
 
+.languages {
+  position: absolute;
+  top: 74%;
+  left: 50%;
+  translate: -50%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 10px;
+}
+
+.languages button {
+  padding: 5px;
+  border: 3px solid transparent;
+  background: rgb(0 0 0 / 55%);
+  cursor: pointer;
+}
+
+.languages button[aria-pressed='true'] {
+  border-color: #ffd54a;
+}
+
+.languages img {
+  display: block;
+  width: 60px;
+  height: 39px;
+  image-rendering: pixelated;
+}
+
+.languages button[aria-pressed='false'] img {
+  opacity: 0.55;
+}
+
 .loading {
   position: absolute;
   inset: 0;
@@ -129,6 +162,7 @@ canvas {
 .mute:focus-visible,
 .share:focus-visible,
 .fullscreen:focus-visible,
+.languages button:focus-visible,
 .loading button:focus-visible {
   outline: 3px solid #ffd54a;
 }
@@ -151,6 +185,22 @@ canvas {
 .stage[data-phase='playing'] ~ .fullscreen,
 .stage[data-phase='resuming'] ~ .fullscreen {
   visibility: hidden;
+}
+
+/* Celular em pé: o jogo fica pequeno, e a palavra ao lado cairia em cima de Ceci. */
+@media (max-width: 500px) {
+  .languages {
+    top: 78%;
+  }
+
+  .languages span {
+    display: none;
+  }
+
+  .languages img {
+    width: 40px;
+    height: 26px;
+  }
 }
 
 /* Celular deitado: o jogo ocupa a tela toda e mostra mais cenário para a direita. */

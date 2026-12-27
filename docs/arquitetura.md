@@ -48,9 +48,10 @@ O `core` não conhece o navegador. Ele recebe comandos e tempo, e devolve evento
 | `npm run typecheck` | Checagem de tipos                                 |
 | `npm run build`     | Gera a versão final em `dist/`                    |
 | `npm run sprites`   | Refaz os spritesheets a partir de `assets-source` |
+| `npm run flags`     | Redesenha as bandeiras da escolha de idioma       |
 | `npm run voices`    | Gera com a ElevenLabs as falas que faltam         |
 
-As falas ficam em `src/voices`, e os textos, em `scripts/build-voices.mjs`. Para refazer uma, `npm run voices -- slashed-2`. O script lê `ELEVENLABS_API_KEY` do `.env`, que não vai para o repositório nem para o jogo.
+As falas ficam em `src/voices/pt` e `src/voices/en`. A pessoa escolhe o idioma nas bandeiras da tela inicial, e o padrão é português. O jogo baixa os dois, então a troca vale na hora. Os textos ficam em `scripts/build-voices.mjs`. Para refazer uma, `npm run voices -- pt/slashed-2`. O script lê `ELEVENLABS_API_KEY` do `.env`, que não vai para o repositório nem para o jogo.
 
 Para os testes de navegador, rode antes `npx playwright install chromium`.
 

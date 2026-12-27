@@ -2,14 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { firstSound, groupByCue, pickLine } from '../src/engine/voices';
 
 describe('groupByCue', () => {
-  it('junta as falas do mesmo evento', () => {
+  it('junta as falas do mesmo evento e separa os idiomas', () => {
     const groups = groupByCue({
-      '../voices/died-1.mp3': 'a',
-      '../voices/died-2.mp3': 'b',
-      '../voices/goldCollected-1.mp3': 'c',
+      '../voices/pt/died-1.mp3': 'a',
+      '../voices/pt/died-2.mp3': 'b',
+      '../voices/en/died-1.mp3': 'c',
+      '../voices/jumped-1.mp3': 'd',
     });
-    expect(groups.get('died')).toEqual(['a', 'b']);
-    expect(groups.get('goldCollected')).toEqual(['c']);
+    expect(groups.get('pt/died')).toEqual(['a', 'b']);
+    expect(groups.get('en/died')).toEqual(['c']);
+    expect(groups.get('jumped')).toEqual(['d']);
   });
 });
 
