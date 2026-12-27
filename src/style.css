@@ -1,9 +1,15 @@
 :root {
+  /* Altura do jogo. Ele vai de 4:3 a 21:9 e, em tela mais estreita que isso, encosta nos lados. */
+  --height: min(100dvh, 75vw);
+  /* Um pixel do jogo em 800x600. Os botões crescem com ele, mas não encolhem no celular. */
+  --unit: max(1px, var(--height) / 600);
+  /* Um pixel da arte do cenário em volta. */
+  --art: calc(var(--height) / 300);
   /* Recorte da câmera. Só interessa quando o jogo vai até a borda da tela. */
   --safe-left: 0px;
   --safe-right: 0px;
   /* Faixa de cada lado do jogo, quando a tela é mais comprida que 21:9. */
-  --bar: 0px;
+  --bar: max(0px, (100vw - 100dvh * 7 / 3) / 2);
 }
 
 * {
@@ -19,21 +25,41 @@ body {
   align-items: center;
   justify-content: center;
   gap: 16px;
-  padding: 16px;
-  background: #1f2b57;
+  background: #161b3d;
   color: #fff;
   font-family: 'Press Start 2P', monospace;
+  font-size: calc(10 * var(--unit));
   /* Evita o zoom de toque duplo durante o jogo. */
   touch-action: manipulation;
   user-select: none;
 }
 
+/* Cenário escurecido, na mesma posição do jogo. Aparece no carregamento e onde o jogo não chega. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(rgb(14 14 40 / 55%) 0 0),
+    url('/assets/images/ground.png') 50% 100% / calc(384 * var(--art)) auto repeat-x,
+    url('/assets/images/graveyard.png') 50% calc(100% - 24 * var(--art)) / calc(384 * var(--art))
+      auto repeat-x,
+    url('/assets/images/ruins.png') 0 calc(100% - 49 * var(--art)) / calc(720 * var(--art)) auto
+      repeat-x,
+    url('/assets/images/sky.png') 50% 0 / calc(700 * var(--art)) auto repeat-x,
+    #b7d0e6;
+  image-rendering: pixelated;
+}
+
 .stage {
   position: relative;
-  /* Cabe na largura e na altura da tela sem perder a proporção 4:3. */
-  width: min(100%, 800px, (100dvh - 96px) * 4 / 3);
-  aspect-ratio: 4 / 3;
-  border: 1px solid #000;
+  width: min(100vw, 100dvh * 7 / 3);
+  height: var(--height);
+  box-shadow:
+    0 -4px #ffd54a,
+    0 4px #ffd54a,
+    0 0 40px 8px rgb(0 0 0 / 60%);
 }
 
 canvas {
@@ -46,12 +72,11 @@ canvas {
 .share,
 .fullscreen,
 .loading button {
-  padding: 10px;
+  padding: 1em;
   border: 0;
   background: rgb(0 0 0 / 55%);
   color: inherit;
   font: inherit;
-  font-size: 10px;
   cursor: pointer;
 }
 
@@ -78,12 +103,11 @@ canvas {
   translate: -50%;
   display: flex;
   align-items: center;
-  gap: 12px;
-  font-size: 10px;
+  gap: calc(12 * var(--unit));
 }
 
 .languages button {
-  padding: 5px;
+  padding: calc(5 * var(--unit));
   border: 3px solid transparent;
   background: rgb(0 0 0 / 55%);
   cursor: pointer;
@@ -95,13 +119,29 @@ canvas {
 
 .languages img {
   display: block;
-  width: 60px;
-  height: 39px;
+  width: calc(60 * var(--unit));
+  height: calc(39 * var(--unit));
   image-rendering: pixelated;
 }
 
 .languages button[aria-pressed='false'] img {
   opacity: 0.55;
+}
+
+.version {
+  position: absolute;
+  right: calc(8px + max(0px, var(--safe-right) - var(--bar)));
+  /* Logo acima do chão. */
+  bottom: calc(8% + 4px);
+  padding: 1em;
+  color: inherit;
+  font-size: 0.8em;
+  text-decoration: none;
+  text-shadow: 2px 2px #1d1a2e;
+}
+
+.version:hover {
+  text-decoration: underline;
 }
 
 .loading {
@@ -111,16 +151,15 @@ canvas {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 20px;
+  gap: calc(20 * var(--unit));
   padding: 16px;
-  background: #1f2b57;
-  font-size: 10px;
   line-height: 1.8;
   text-align: center;
+  text-shadow: 2px 2px #1d1a2e;
 }
 
 .loading h1 {
-  font-size: 28px;
+  font-size: 2.8em;
   font-weight: 400;
   text-shadow: 3px 3px #1d1a2e;
 }
@@ -133,8 +172,8 @@ canvas {
 
 .loading-bar {
   --progress: 0%;
-  width: min(50vw, 320px);
-  height: 20px;
+  width: min(50vw, 320 * var(--unit));
+  height: 2em;
   border: 3px solid #fff;
   background: linear-gradient(#ffd54a 0 0) left / var(--progress) 100% no-repeat #1d1a2e;
 }
@@ -151,7 +190,7 @@ canvas {
   flex-wrap: wrap;
   justify-content: center;
   gap: 12px;
-  min-height: 38px;
+  min-height: 3.8em;
 }
 
 /* O estilo do botão não pode vencer o atributo. */
@@ -163,14 +202,16 @@ canvas {
 .share:focus-visible,
 .fullscreen:focus-visible,
 .languages button:focus-visible,
+.version:focus-visible,
 .loading button:focus-visible {
   outline: 3px solid #ffd54a;
 }
 
 .help {
-  font-size: 10px;
   line-height: 1.8;
   text-align: center;
+  text-wrap: balance;
+  text-shadow: 2px 2px #1d1a2e;
 }
 
 .visually-hidden {
@@ -185,6 +226,30 @@ canvas {
 .stage[data-phase='playing'] ~ .fullscreen,
 .stage[data-phase='resuming'] ~ .fullscreen {
   visibility: hidden;
+}
+
+/* Em pé, sobra tela em cima e embaixo. O cenário aumenta, e a lua fica só no jogo. */
+@media (orientation: portrait) {
+  :root {
+    --art: calc(var(--height) / 150);
+  }
+
+  body::before {
+    background-position-x: 0, 50%, 50%, calc(-314 * var(--art)), calc(-58 * var(--art));
+  }
+
+  /* Posição fixa, para o jogo não sair do lugar quando o botão de baixo aparece. */
+  body {
+    justify-content: flex-start;
+  }
+
+  .stage {
+    margin-top: calc((100dvh - var(--height)) / 2 - 4em);
+  }
+
+  .help {
+    padding: 0 16px;
+  }
 }
 
 /* Celular em pé: o jogo fica pequeno, e a palavra ao lado cairia em cima de Ceci. */
@@ -203,33 +268,48 @@ canvas {
   }
 }
 
-/* Celular deitado: o jogo ocupa a tela toda e mostra mais cenário para a direita. */
-@media (pointer: coarse) and (orientation: landscape) {
+/* Deitado, o jogo ocupa a tela toda, e o resto fica por cima dele. */
+@media (orientation: landscape) {
   :root {
     --safe-left: env(safe-area-inset-left, 0px);
     --safe-right: env(safe-area-inset-right, 0px);
-    --bar: max(0px, (100vw - 100dvh * 7 / 3) / 2);
   }
 
-  body {
-    padding: 0;
-  }
-
-  .stage {
-    /* De 4:3 a 21:9. Fora disso, sobram faixas. */
-    width: min(100vw, 100dvh * 7 / 3);
-    height: min(100dvh, 100vw * 3 / 4);
-    aspect-ratio: auto;
-    border: 0;
-  }
-
+  /* Em cima do chão, que tem 8% da altura do jogo. */
   .help {
-    display: none;
+    position: fixed;
+    bottom: calc((100dvh - var(--height)) / 2);
+    height: calc(var(--height) * 0.08);
+    display: grid;
+    place-content: center;
+    padding: 0 16px;
+  }
+
+  .stage[data-phase='playing'] ~ .help,
+  .stage[data-phase='resuming'] ~ .help {
+    visibility: hidden;
   }
 
   .fullscreen {
     position: fixed;
-    top: 46px;
+    top: calc((100dvh - var(--height)) / 2 + 46 * var(--unit));
     right: calc(8px + max(var(--safe-right), var(--bar)));
+  }
+}
+
+/* O jogo cobre a tela inteira. Desenhar o cenário por trás dele só gastaria processamento. */
+@media (min-aspect-ratio: 4/3) and (max-aspect-ratio: 7/3) {
+  body:has(.stage[data-phase])::before {
+    display: none;
+  }
+
+  .stage {
+    box-shadow: none;
+  }
+}
+
+@media (pointer: coarse) and (orientation: landscape) {
+  .help {
+    display: none;
   }
 }

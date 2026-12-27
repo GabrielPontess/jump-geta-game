@@ -14,7 +14,11 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   use: { baseURL: url, trace: 'retain-on-failure' },
   projects: [
-    { name: 'desktop', use: devices['Desktop Chrome'] },
+    // Sem placa de vídeo, uma janela maior deixa o jogo lento. `screen.spec.ts` testa as maiores.
+    {
+      name: 'desktop',
+      use: { ...devices['Desktop Chrome'], viewport: { width: 800, height: 600 } },
+    },
     { name: 'celular', use: devices['Pixel 7'] },
   ],
   // Testa o build de verdade, no mesmo caminho do GitHub Pages.

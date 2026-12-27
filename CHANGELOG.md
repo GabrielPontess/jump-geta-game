@@ -1,0 +1,28 @@
+# Histórico de versões
+
+O que mudou no Jump Geta, da versão mais nova para a mais antiga.
+
+## 1.4.0 (27/12/2026)
+
+- O jogo preenche a janela no computador e no celular deitado.
+- Com o celular em pé, o cenário aparece em volta do jogo, no lugar do azul.
+- No celular, a ajuda fala só do que dá para fazer com o toque.
+- A tela de início mostra a versão, com link para este histórico.
+
+## 1.3.0 (27/12/2026)
+
+- A derrota tem uma música própria. No fim, a geta de Ceci quica no chão.
+
+## 1.2.0 (27/12/2026)
+
+- A bandeira escolhida muda também os textos do jogo: placar, mensagens, botões, carregamento e a imagem do resultado.
+
+## 1.1.0 (27/12/2026)
+
+- Ceci fala durante a partida, em português ou em inglês.
+- A pessoa escolhe o idioma nas bandeiras da tela de início. Português é o padrão.
+
+## 1.0.0 (27/12/2026)
+
+- Primeira versão: corrida infinita com pulo duplo, katana automática, gemas e recorde.
+- Trilha própria, do Pixabay.

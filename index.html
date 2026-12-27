@@ -7,7 +7,7 @@
       name="description"
       content="Corra, pule e bata o seu recorde. Jogo de navegador em TypeScript e Canvas."
     />
-    <meta name="theme-color" content="#1f2b57" />
+    <meta name="theme-color" content="#161b3d" />
     <link rel="icon" type="image/png" href="/assets/images/icon.png" />
     <title>Jump Geta!</title>
     <link rel="stylesheet" href="/src/style.css" />
@@ -62,6 +62,14 @@
           <img src="/src/flags/us.png" alt="" width="20" height="13" />
         </button>
       </div>
+      <a
+        id="version"
+        class="version"
+        href="https://github.com/GabrielPontess/jump-geta-game/blob/main/CHANGELOG.md"
+        target="_blank"
+        rel="noopener"
+        hidden
+      ></a>
       <div id="loading" class="loading">
         <h1>Jump Geta!</h1>
         <div class="loading-progress">
@@ -87,9 +95,7 @@
       </div>
     </main>
     <button id="fullscreen" class="fullscreen" type="button" hidden>Tela cheia</button>
-    <p id="help" class="help">
-      Espaço, seta para cima ou toque para pular. P pausa. M liga e desliga o som.
-    </p>
+    <p id="help" class="help"></p>
     <p id="status" class="visually-hidden" role="status"></p>
   </body>
 </html>

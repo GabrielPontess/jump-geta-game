@@ -12,7 +12,9 @@ export interface Texts {
   readonly locale: string;
   readonly language: string;
   readonly canvas: string;
-  readonly help: string;
+  readonly help: (isTouch: boolean) => string;
+  /** Para onde o número da versão leva. */
+  readonly changes: string;
   readonly score: string;
   readonly best: string;
   readonly points: (score: number) => string;
@@ -53,7 +55,11 @@ const pt: Texts = {
   language: 'Idioma',
   canvas:
     'Jump Geta: pule as caixas, os espinhos e os gambás, e fique no chão quando a águia passar',
-  help: 'Espaço, seta para cima ou toque para pular. P pausa. M liga e desliga o som.',
+  help: (isTouch) =>
+    isTouch
+      ? 'Toque para pular. Deite o aparelho para ver mais longe.'
+      : 'Espaço, seta para cima ou toque para pular. P pausa. M liga e desliga o som.',
+  changes: 'ver o que mudou',
   score: 'Pontos',
   best: 'Recorde',
   points: (score) => `${score} pontos`,
@@ -110,7 +116,11 @@ const en: Texts = {
   language: 'Language',
   canvas:
     'Jump Geta: jump over the crates, spikes and opossums, and stay on the ground when the eagle flies by',
-  help: 'Space, up arrow or tap to jump. P pauses. M turns the sound on and off.',
+  help: (isTouch) =>
+    isTouch
+      ? 'Tap to jump. Turn the device sideways to see further ahead.'
+      : 'Space, up arrow or tap to jump. P pauses. M turns the sound on and off.',
+  changes: 'see what changed',
   score: 'Score',
   best: 'Best',
   points: (score) => `${score} points`,

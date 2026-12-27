@@ -1,8 +1,10 @@
 import '@fontsource/press-start-2p/latin-400.css';
+import { version } from '../package.json';
 import { STEP } from './config';
 import { Game, type GameEvent } from './core/game';
 import { imageAssets, type Images } from './engine/assets';
 import { GameAudio } from './engine/audio';
+import { isTouchDevice } from './engine/device';
 import {
   canGoFullscreen,
   isFullscreen,
@@ -39,6 +41,7 @@ const shareButton = element('share', HTMLButtonElement);
 const fullscreenButton = element('fullscreen', HTMLButtonElement);
 const languages = element('languages', HTMLElement);
 const languageLabel = element('language-label', HTMLElement);
+const versionLink = element('version', HTMLAnchorElement);
 const help = element('help', HTMLElement);
 const status = element('status', HTMLElement);
 const loadingScreen = element('loading', HTMLElement);
@@ -59,7 +62,9 @@ function showPageTexts(): void {
   canvas.setAttribute('aria-label', texts.canvas);
   languages.setAttribute('aria-label', texts.language);
   languageLabel.textContent = texts.language;
-  help.textContent = texts.help;
+  help.textContent = texts.help(isTouchDevice());
+  versionLink.textContent = `v${version}`;
+  versionLink.setAttribute('aria-label', `v${version}, ${texts.changes}`);
 }
 
 /** Tempo máximo de espera pela fonte, em ms. Se chegar depois, o próximo quadro já a usa. */
@@ -191,6 +196,7 @@ async function main(): Promise<void> {
     for (const event of events) reactions[event]();
     stage.dataset.phase = game.phase;
     languages.hidden = game.phase !== 'ready';
+    versionLink.hidden = game.phase !== 'ready';
     updateShareButton();
   };
 

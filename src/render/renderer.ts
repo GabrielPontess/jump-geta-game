@@ -31,6 +31,12 @@ const RESULT_ZOOM = 2;
 const FULL_TEXT_HEIGHT = 450;
 const MAX_TEXT_SCALE = 1.6;
 
+/**
+ * Maior ampliação da arte no canvas. Daí em diante, o navegador estica a imagem pronta: em tela
+ * 4K, desenhar tudo no tamanho real derruba a fluidez.
+ */
+const MAX_ZOOM = 3;
+
 const RUN_FRAME = 0.04;
 /** Uma volta completa dura um pulo simples. */
 const JUMP_FRAME = PLAYER.jumpDuration / 6;
@@ -209,7 +215,7 @@ export class Renderer {
 
   /**
    * Ajusta a cena ao formato da tela, mostrando mais mundo nas mais largas, e a amplia por
-   * um número inteiro que cubra a tela, para não deformar os pixels.
+   * um número inteiro, para não deformar os pixels. Até `MAX_ZOOM`, ele cobre a tela.
    */
   private resize(): void {
     const { clientWidth, clientHeight } = this.canvas;
@@ -221,7 +227,8 @@ export class Renderer {
     this.scene.canvas.width = sceneWidth;
     this.scene.imageSmoothingEnabled = false;
 
-    const zoom = Math.max(1, Math.ceil((clientWidth * window.devicePixelRatio) / sceneWidth));
+    const needed = Math.ceil((clientWidth * window.devicePixelRatio) / sceneWidth);
+    const zoom = Math.min(MAX_ZOOM, Math.max(1, needed));
     this.canvas.width = sceneWidth * zoom;
     this.canvas.height = SCENE_HEIGHT * zoom;
     this.textScale = Math.min(MAX_TEXT_SCALE, Math.max(1, FULL_TEXT_HEIGHT / clientHeight));

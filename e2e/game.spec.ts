@@ -198,13 +198,3 @@ test('a derrota tem música, e recomeçar a interrompe', async ({ page }) => {
   await expect(stage(page)).toHaveAttribute('data-phase', 'playing');
   expect((await log()).silenced).toBe(1);
 });
-
-test('o jogo cabe na tela', async ({ page }) => {
-  await page.goto('./');
-  const fits = await page.evaluate(
-    () =>
-      document.documentElement.scrollWidth <= window.innerWidth &&
-      document.documentElement.scrollHeight <= window.innerHeight,
-  );
-  expect(fits).toBe(true);
-});
