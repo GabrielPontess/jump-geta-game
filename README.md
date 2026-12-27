@@ -19,6 +19,7 @@ npm run dev
 
 - [Como funciona](docs/arquitetura.md): arquitetura, decisões, testes e origem
 - [Conceito](docs/whitepaper.md): a ideia do jogo e a mecânica da katana
+- [Histórico de versões](CHANGELOG.md): o que mudou em cada uma
 - [Ideias](docs/ideias.md): próximos passos possíveis
 
 ## Créditos

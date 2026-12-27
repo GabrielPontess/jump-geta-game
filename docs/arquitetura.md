@@ -34,7 +34,9 @@ O `core` não conhece o navegador. Ele recebe comandos e tempo, e devolve evento
 - **Cena em 400x300, ampliada de uma vez.** Cada pixel da arte tem o mesmo tamanho na tela. O texto é desenhado depois, na resolução real.
 - **Céu parado e largo.** Ele cobre a tela mais larga sem repetir, para existir uma lua só. Ruínas, cemitério e chão andam em velocidades diferentes, e a névoa clara já vem pintada nas camadas, para Ceci aparecer bem.
 - **Texto maior em tela estreita.** Ele cresce até 1,6 vez em relação à cena para continuar legível no celular.
-- **Celular deitado mostra mais cenário.** O jogo preenche a tela, de 4:3 a 21:9, sem esticar a arte. Os obstáculos nascem sempre além da tela mais larga, então a partida é igual em qualquer formato: só muda o quanto se vê antes.
+- **Tela mais larga mostra mais cenário.** No computador e no celular deitado, o jogo preenche a janela, de 4:3 a 21:9, sem esticar a arte. Os obstáculos nascem sempre além da tela mais larga, então a partida é igual em qualquer formato: só muda o quanto se vê antes.
+- **Cenário em volta quando falta largura.** Com a tela em pé, o jogo vai de lado a lado, e o CSS repete o cenário, escurecido, em cima e embaixo. Preencher a tela cortaria os lados, e os obstáculos apareceriam em cima da hora. O mesmo cenário é o fundo do carregamento.
+- **Botões do tamanho do jogo.** As medidas usam `--unit`, um pixel do jogo em 800x600. Ele cresce com a tela e nunca fica menor que 1 px.
 - **Tela cheia só onde o navegador deixa.** O iPhone não a oferece para páginas. Lá, basta deitar o aparelho.
 - **Tudo carregado antes de jogar.** Os sprites, os sons e a trilha são baixados e preparados na tela de carregamento, com até 3 tentativas por arquivo. Sem um sprite não há jogo. Sem um som, a pessoa escolhe. Depois de 15 s, dá para jogar sem esperar a trilha, que é quase 90% do download. Com o som desligado, ela só baixa ao religar.
 - **O som abre antes da partida.** Abrir a saída de som trava a página por uns 0,3 s e só pode ser feito em um gesto. Por isso, a primeira partida começa logo depois disso, e no toque, ao soltar o dedo. A trava fica na tela inicial, e não no meio do jogo.
@@ -56,6 +58,24 @@ O `core` não conhece o navegador. Ele recebe comandos e tempo, e devolve evento
 As falas ficam em `src/voices/pt` e `src/voices/en`. A pessoa escolhe o idioma da voz e da tela nas bandeiras do início, e o padrão é português. O jogo baixa as falas dos dois, então a troca vale na hora. Os textos das falas ficam em `scripts/build-voices.mjs`. Para refazer uma, `npm run voices -- pt/slashed-2`. O script lê `ELEVENLABS_API_KEY` do `.env`, que não vai para o repositório nem para o jogo.
 
 Para os testes de navegador, rode antes `npx playwright install chromium`.
+
+## Commits e versões
+
+Os commits usam prefixo, com o texto em português: `feat: põe a música de derrota`.
+
+| Prefixo                             | Quando usar                          | Versão         |
+| ----------------------------------- | ------------------------------------ | -------------- |
+| `feat`                              | Algo novo para quem joga             | Sobe o do meio |
+| `fix`                               | Correção                             | Sobe o último  |
+| `docs`, `test`, `chore`, `refactor` | O jogo continua igual para quem joga | Não muda       |
+
+Para lançar uma versão:
+
+1. `npm version minor --no-git-tag-version`, ou `patch` se só houver correções.
+2. Escreva a entrada no topo do `CHANGELOG.md`, para quem joga. Um teste confere se ela e o `package.json` têm a mesma versão.
+3. Depois de publicar, crie a tag e a release: `gh release create v1.4.0 --title v1.4.0 --notes "..."`.
+
+A tela de início lê a versão do `package.json`.
 
 ## Origem
 
