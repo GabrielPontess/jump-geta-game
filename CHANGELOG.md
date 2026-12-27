@@ -2,6 +2,10 @@
 
 O que mudou no Jump Geta, da versão mais nova para a mais antiga.
 
+## 1.4.1 (27/12/2026)
+
+- A tela não congela mais na hora da derrota.
+
 ## 1.4.0 (27/12/2026)
 
 - O jogo preenche a janela no computador e no celular deitado.
