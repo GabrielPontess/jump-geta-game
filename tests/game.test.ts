@@ -3,6 +3,7 @@ import {
   GEMS,
   JUMP_BUFFER,
   KATANA,
+  OBSTACLES,
   POINTS_PER_SECOND,
   RESTART_DELAY,
   RESUME_DELAY,
@@ -27,6 +28,25 @@ function lost(best = 0): Game {
 }
 
 describe('Game', () => {
+  it('começa a partida mais à frente, para testar um marco', () => {
+    const game = new Game({ headStart: 250 });
+    expect(game.score).toBe(0);
+    game.press();
+    expect(game.score).toBe(2500);
+    expect(game.speed).toBeGreaterThan(1000);
+  });
+
+  it('cortar a flecha derruba também a arqueira, para a katana salvar de verdade', () => {
+    const game = new Game({ random: () => 0 });
+    game.press();
+    const archer = { kind: 'archer', x: 400 } as const;
+    const arrow = { kind: 'arrow', x: 130 } as const;
+    game['field'].items = [archer, arrow];
+    expect(game.update(STEP)).toContain('slashed');
+    expect(game.slash?.obstacles.map(({ kind }) => kind).sort()).toEqual(['archer', 'arrow']);
+    expect(game.obstacles.some(({ kind }) => kind === 'archer')).toBe(false);
+  });
+
   it('espera o primeiro comando para começar', () => {
     const game = new Game({ random: () => 0 });
     run(game, 5);
@@ -154,17 +174,18 @@ describe('Game', () => {
   });
 
   it.each(Array.from({ length: 20 }, (_, i) => i + 1))(
-    'é possível sobreviver 2 minutos sem usar a katana (semente %i)',
+    'é possível conhecer todos os inimigos e sobreviver 4 minutos sem usar a katana (semente %i)',
     (seed) => {
-      const game = new Game({ random: seeded(seed) });
+      // Começa pouco antes do último marco, com os outros já liberados.
+      const game = new Game({ random: seeded(seed), headStart: 600 });
       game.press();
-      let sawEagle = false;
-      for (let second = 0; second < 120; second++) {
+      const seen = new Set<string>();
+      for (let second = 0; second < 240; second++) {
         expect(autoplay(game, 1)).not.toContain('slashed');
-        sawEagle ||= game.obstacles.some(({ kind }) => kind === 'eagle');
+        for (const { kind } of game.obstacles) seen.add(kind);
       }
       expect(game.phase).toBe('playing');
-      expect(sawEagle).toBe(true);
+      expect([...seen].sort()).toEqual(Object.keys(OBSTACLES).sort());
     },
   );
 

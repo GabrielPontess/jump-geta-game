@@ -1,6 +1,6 @@
 import '@fontsource/press-start-2p/latin-400.css';
 import { version } from '../package.json';
-import { RANKING_URL, STEP } from './config';
+import { POINTS_PER_SECOND, RANKING_URL, STEP } from './config';
 import { Game, type GameEvent } from './core/game';
 import { imageAssets, type Images } from './engine/assets';
 import { GameAudio } from './engine/audio';
@@ -89,6 +89,14 @@ function showPageTexts(): void {
   versionLink.setAttribute('aria-label', `v${version}, ${texts.changes}`);
 }
 
+/**
+ * Só no computador de quem desenvolve: `?pontos=2500` começa a partida com esses pontos, para
+ * testar um marco. Essa partida não vale recorde nem ranking.
+ */
+const testScore = import.meta.env.DEV
+  ? Math.max(0, Number(new URLSearchParams(location.search).get('pontos')) || 0)
+  : 0;
+
 /** Tempo máximo de espera pela fonte, em ms. Se chegar depois, o próximo quadro já a usa. */
 const FONT_PATIENCE = 5000;
 
@@ -106,7 +114,10 @@ async function main(): Promise<void> {
   await showLoading(loading, texts.loading, (onChange) => new Loader(assets, onChange));
   await font;
 
-  const game = new Game({ best: loadBest() });
+  const game = new Game({ best: loadBest(), headStart: testScore / POINTS_PER_SECOND });
+  const keepBest = (): void => {
+    if (testScore === 0) saveBest(game.best);
+  };
   const renderer = new Renderer(canvas, images as Images, texts);
   let time = 0;
 
@@ -216,8 +227,8 @@ async function main(): Promise<void> {
     },
     died: () => {
       audio.playDefeat();
-      saveBest(game.best);
-      void rankingPanel.finishMatch(game.score);
+      keepBest();
+      if (testScore === 0) void rankingPanel.finishMatch(game.score);
       void prepareResult(renderer.drawResult(game, time));
       status.textContent = texts.status.died(game.score, game.best);
     },
@@ -239,7 +250,7 @@ async function main(): Promise<void> {
     audio.pauseMusic();
     audio.stopVoice();
     // A pessoa pode fechar a aba sem voltar para a partida.
-    saveBest(game.best);
+    keepBest();
     if (game.phase === 'paused') status.textContent = texts.status.paused;
     react([]);
   };

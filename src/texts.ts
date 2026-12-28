@@ -73,8 +73,7 @@ export interface Texts {
 const pt: Texts = {
   locale: 'pt-BR',
   language: 'Idioma',
-  canvas:
-    'Jump Geta: pule as caixas, os espinhos e os gambás, e fique no chão quando a águia passar',
+  canvas: 'Jump Geta: pule os obstáculos e os inimigos, e fique no chão quando a águia passar',
   help: (isTouch) =>
     isTouch
       ? 'Toque para pular. Deite o aparelho para ver mais longe.'
@@ -167,7 +166,7 @@ const en: Texts = {
   locale: 'en-US',
   language: 'Language',
   canvas:
-    'Jump Geta: jump over the crates, spikes and opossums, and stay on the ground when the eagle flies by',
+    'Jump Geta: jump over the obstacles and enemies, and stay on the ground when the eagle flies by',
   help: (isTouch) =>
     isTouch
       ? 'Tap to jump. Turn the device sideways to see further ahead.'
