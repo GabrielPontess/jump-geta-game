@@ -99,6 +99,7 @@ test('nick com dono avisa e mantém o que foi digitado', async ({ page, ranking 
   await page.getByRole('button', { name: 'Entrar no ranking' }).click();
   await expect(panel(page)).toContainText('Esse nick já tem dono.');
   await expect(nickField(page)).toHaveValue('Lua7');
+  await expect(nickField(page)).toBeFocused();
   await nickField(page).fill('Raposa');
   await expect(panel(page)).not.toContainText('Esse nick já tem dono.');
   await page.getByRole('button', { name: 'Entrar no ranking' }).click();
@@ -113,6 +114,7 @@ test('dá para trocar de nick', async ({ page, ranking }) => {
   await expect(panel(page)).toContainText('Você está em 1º');
   await page.getByRole('button', { name: 'Trocar nick' }).click();
   await expect(nickField(page)).toHaveValue('Raposa');
+  await expect(nickField(page)).toBeFocused();
   await nickField(page).fill('Katana');
   await page.getByRole('button', { name: 'Salvar' }).click();
   await expect(rows(page)).toHaveText([/1.*Katana.*500/]);
@@ -125,6 +127,8 @@ test('com a API fora do ar, o jogo segue e o painel avisa', async ({ page, ranki
   await useSavedNick(page, 'Raposa');
   await open(page);
   await loseGame(page);
+  await expect(openButton(page)).toHaveText('Ranking: não pontuou');
+  await expect(page.locator('#status')).toHaveText(/Fim de jogo.*A partida não pontuou\./);
   await openButton(page).click();
   await expect(panel(page)).toContainText('Sem conexão com o ranking. A partida não pontuou.');
 
@@ -147,8 +151,78 @@ test('quando a conexão volta, dá para entrar no ranking sem fechar o painel', 
   await nickField(page).fill('Raposa');
   await nickField(page).press('Enter');
   await expect(nickField(page)).toBeHidden();
-  await expect(panel(page)).toContainText('Ninguém pontuou ainda.');
+  await expect(panel(page)).toContainText('Nick salvo: Raposa.');
   await expect(panel(page)).not.toContainText('Sem conexão');
+});
+
+test('se a conexão cai no meio da partida, o botão avisa, e abrir o painel reenvia', async ({
+  page,
+  ranking,
+}) => {
+  ranking.me = { nick: 'Raposa', score: 0 };
+  await useSavedNick(page, 'Raposa');
+  await page.setViewportSize({ width: 320, height: 568 });
+  await open(page);
+  await page.keyboard.press('Space');
+  await expect(stage(page)).toHaveAttribute('data-phase', 'playing');
+  ranking.isDown = true;
+  await expect(openButton(page)).toHaveText('Ranking: vai reenviar', { timeout: 20_000 });
+  await expect(page.locator('#status')).toHaveText(/O jogo vai reenviar a partida\./);
+  // O maior texto do botão cabe no menor celular.
+  await expect(openButton(page)).toBeInViewport({ ratio: 1 });
+
+  ranking.isDown = false;
+  await openButton(page).click();
+  await expect(panel(page)).toContainText('Você está em 1º');
+  await expect(rows(page)).toHaveText([/1.*Raposa.*\d+/]);
+  await page.keyboard.press('Escape');
+  await expect(openButton(page)).toHaveText('Ranking: 1º');
+});
+
+test('se o ranking não conhece mais o nick, avisa e pede outro', async ({ page }) => {
+  await useSavedNick(page, 'Raposa');
+  await open(page);
+  await loseGame(page);
+  await expect(openButton(page)).toHaveText('Ranking: sem nick');
+  await openButton(page).click();
+  await expect(panel(page)).toContainText('O ranking não achou o seu nick. Escolha de novo.');
+  await nickField(page).fill('Raposa');
+  await nickField(page).press('Enter');
+  await expect(panel(page)).toContainText('Você está em 1º');
+});
+
+test('uma lista que demorou não apaga a mais nova', async ({ page, ranking }) => {
+  ranking.others = [{ nick: 'Lua7', score: 9000 }];
+  await open(page);
+  await loseGame(page);
+  const release = ranking.hold('GET /ranking');
+  await openButton(page).click();
+  await nickField(page).fill('Raposa');
+  await nickField(page).press('Enter');
+  await expect(rows(page)).toHaveText([/Lua7/, /Raposa/]);
+  const late = page.waitForResponse((response) => response.url().endsWith('/ranking'));
+  release();
+  await (await late).finished();
+  // Dá tempo de a página usar a resposta atrasada.
+  await page.waitForTimeout(300);
+  await expect(rows(page)).toHaveText([/Lua7/, /Raposa/]);
+  await expect(panel(page)).toContainText('Você está em 2º');
+});
+
+test('a recusa do nick não aparece para quem já fechou o painel', async ({ page, ranking }) => {
+  ranking.others = [{ nick: 'Lua7', score: 10 }];
+  await open(page);
+  await openButton(page).click();
+  const release = ranking.hold('PUT /player');
+  await nickField(page).fill('Lua7');
+  await nickField(page).press('Enter');
+  const save = page.getByRole('button', { name: 'Entrar no ranking' });
+  await expect(save).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await openButton(page).click();
+  release();
+  await expect(save).toBeEnabled();
+  await expect(panel(page)).not.toContainText('Esse nick já tem dono.');
 });
 
 test('partida longa demais explica por que não pontuou', async ({ page, ranking }) => {
@@ -158,7 +232,7 @@ test('partida longa demais explica por que não pontuou', async ({ page, ranking
   await open(page);
   await loseGame(page);
   await openButton(page).click();
-  await expect(panel(page)).toContainText('A partida passou de 30 min e não pontuou.');
+  await expect(panel(page)).toContainText('Cada partida vale por 30 min. Esta não pontuou.');
   await expect(rows(page)).toHaveText([/1.*Raposa.*500/]);
 });
 
