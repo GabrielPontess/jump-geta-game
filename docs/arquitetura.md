@@ -49,7 +49,7 @@ O `core` não conhece o navegador. Ele recebe comandos e tempo, e devolve evento
 - **Ranking em uma API à parte.** Ela fica em um repositório privado e confere cada resultado antes de guardar. O jogo não espera por ela: fora do ar, a partida segue, e o botão avisa o que houve com os pontos.
 - **Nick sem cadastro.** O navegador guarda uma chave que prova de quem é o nick. Quem limpa os dados do site ou troca de aparelho escolhe outro.
 - **Nick pedido na derrota.** O painel abre sozinho para quem não tem nick, no instante em que daria para recomeçar. Antes disso, quem aperta o espaço rápido passaria pelo pedido sem ver. Fechar libera a próxima partida, e a derrota seguinte pede de novo. No celular, o teclado espera o toque no campo, para não cobrir o painel.
-- **Partida guardada.** Se o envio falhar, o jogo tenta de novo na derrota seguinte e ao abrir o painel, enquanto a página estiver aberta. Cada partida vale por 30 min.
+- **Partida guardada.** Se o envio falhar, o jogo tenta de novo na derrota seguinte e ao abrir o painel, enquanto a página estiver aberta. Cada partida vale por 10 h, com as pausas.
 
 ## Comandos
 
