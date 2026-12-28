@@ -100,20 +100,24 @@ canvas {
 .share,
 .ranking-open {
   top: 78%;
-  white-space: nowrap;
 }
 
 .share {
   right: calc(50% + 4px);
 }
 
+/* Com uma linha, tem a mesma altura do outro. */
 .ranking-open {
   left: calc(50% + 4px);
+  max-width: calc(50% - 8px);
+  padding-block: 0.75em;
+  line-height: 1.5;
 }
 
-/* No início, o meio é dos idiomas, e a esquerda é de Ceci. */
+/* No início, o meio é dos idiomas, e a esquerda é de Ceci. Em tela baixa, sobe para não encostar
+   na versão, que tem 2,5em a partir de 8% + 4px do fundo. */
 .stage[data-phase='ready'] .ranking-open {
-  top: 75%;
+  top: min(75%, 92% - 4px - 5.5em);
   right: calc(8px + max(0px, var(--safe-right) - var(--bar)));
   left: auto;
 }
@@ -377,6 +381,10 @@ canvas {
   /* Desce para o chão e dá lugar ao ranking. */
   .version {
     bottom: 0;
+  }
+
+  .stage[data-phase='ready'] .ranking-open {
+    top: 75%;
   }
 
   .languages span {

@@ -77,6 +77,8 @@ test('tudo cabe na tela em qualquer formato', async ({ page, isMobile }) => {
     [360, 640],
     [390, 844],
     [740, 360],
+    [640, 320],
+    [568, 320],
   ] as const;
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
