@@ -70,6 +70,8 @@ canvas {
 
 .mute,
 .share,
+.ranking-open,
+.ranking button,
 .fullscreen,
 .loading button {
   padding: 1em;
@@ -81,7 +83,8 @@ canvas {
 }
 
 .mute,
-.share {
+.share,
+.ranking-open {
   position: absolute;
 }
 
@@ -90,10 +93,26 @@ canvas {
   right: calc(8px + max(0px, var(--safe-right) - var(--bar)));
 }
 
-.share {
+/* Cada um para um lado do meio, para o texto de um não empurrar o outro. */
+.share,
+.ranking-open {
   top: 78%;
-  left: 50%;
-  translate: -50%;
+  white-space: nowrap;
+}
+
+.share {
+  right: calc(50% + 4px);
+}
+
+.ranking-open {
+  left: calc(50% + 4px);
+}
+
+/* No início, o meio é dos idiomas, e a esquerda é de Ceci. */
+.stage[data-phase='ready'] .ranking-open {
+  top: 76%;
+  right: calc(8px + max(0px, var(--safe-right) - var(--bar)));
+  left: auto;
 }
 
 .languages {
@@ -193,13 +212,107 @@ canvas {
   min-height: 3.8em;
 }
 
-/* O estilo do botão não pode vencer o atributo. */
+.ranking {
+  width: min(100vw - 24px, 48em);
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 1.6em;
+  overflow-y: auto;
+  border: 3px solid #ffd54a;
+  background: #1d1a2e;
+  color: inherit;
+  line-height: 1.8;
+}
+
+.ranking[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2em;
+}
+
+.ranking::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+.ranking h2 {
+  font-size: 1.6em;
+  font-weight: 400;
+}
+
+/* Guarda o lugar do aviso, para a lista não pular quando ele aparece. */
+.ranking p {
+  min-height: 1.8em;
+  color: #ffd54a;
+}
+
+.ranking form,
+.ranking-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8em;
+}
+
+.ranking label {
+  width: 100%;
+}
+
+.ranking input {
+  flex: 1 1 14.5ch;
+  min-width: 0;
+  padding: 0.6em;
+  border: 3px solid #fff;
+  background: #161b3d;
+  color: inherit;
+  font: inherit;
+  /* Com letra menor que isso, o iPhone aproxima a página ao tocar no campo. */
+  font-size: max(16px, 1em);
+}
+
+.ranking button {
+  background: #3a3560;
+}
+
+.ranking button:disabled {
+  opacity: 0.55;
+}
+
+.ranking ol {
+  flex: 1 1 auto;
+  min-height: 6em;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.ranking li {
+  display: grid;
+  grid-template-columns: 4ch minmax(0, 1fr) auto;
+  gap: 1ch;
+  padding: 0.2em 0.6em;
+  overflow-wrap: anywhere;
+}
+
+.ranking li[aria-current] {
+  background: #3a3560;
+  color: #ffd54a;
+}
+
+.ranking li.apart {
+  margin-top: 0.8em;
+}
+
+.ranking-actions {
+  justify-content: flex-end;
+}
+
+/* Nenhum estilo pode vencer o atributo. */
 [hidden] {
-  display: none;
+  display: none !important;
 }
 
 .mute:focus-visible,
 .share:focus-visible,
+.ranking-open:focus-visible,
+.ranking :focus-visible,
 .fullscreen:focus-visible,
 .languages button:focus-visible,
 .version:focus-visible,
@@ -256,6 +369,11 @@ canvas {
 @media (max-width: 500px) {
   .languages {
     top: 78%;
+  }
+
+  /* Desce para o chão e dá lugar ao ranking. */
+  .version {
+    bottom: 0;
   }
 
   .languages span {

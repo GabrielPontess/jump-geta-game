@@ -1,4 +1,5 @@
 import type { Step } from './engine/loader';
+import type { RankingProblem } from './engine/ranking';
 
 /** Idiomas do jogo. As falas de cada um ficam em `src/voices`. */
 export type Language = 'pt' | 'en';
@@ -30,6 +31,20 @@ export interface Texts {
     readonly button: string;
     readonly saved: string;
     readonly message: (score: number) => string;
+  };
+  readonly ranking: {
+    readonly title: string;
+    readonly ordinal: (position: number) => string;
+    readonly position: (position: number) => string;
+    readonly loading: string;
+    readonly empty: string;
+    readonly pickNick: string;
+    readonly join: string;
+    readonly changeNick: string;
+    readonly save: string;
+    readonly close: string;
+    readonly offlineMatch: string;
+    readonly problems: Readonly<Record<RankingProblem, string>>;
   };
   readonly loading: {
     readonly bar: string;
@@ -84,6 +99,27 @@ const pt: Texts = {
     button: 'Compartilhar',
     saved: 'Imagem salva',
     message: (score) => `Fiz ${score} pontos no Jump Geta. Consegue passar?`,
+  },
+  ranking: {
+    title: 'Ranking',
+    ordinal: (position) => `${position}º`,
+    position: (position) => `Você está em ${position}º`,
+    loading: 'Carregando...',
+    empty: 'Ninguém pontuou ainda.',
+    pickNick: 'Escolha um nick',
+    join: 'Entrar no ranking',
+    changeNick: 'Trocar nick',
+    save: 'Salvar',
+    close: 'Fechar',
+    offlineMatch: 'Sem conexão com o ranking. A partida não pontuou.',
+    problems: {
+      offline: 'Sem conexão com o ranking.',
+      'match-expired': 'A partida passou de 30 min e não pontuou.',
+      rejected: 'O servidor não aceitou esta partida.',
+      'nick-invalid': 'Use de 3 a 12 letras e números.',
+      'nick-blocked': 'Escolha outro nick.',
+      'nick-taken': 'Esse nick já tem dono.',
+    },
   },
   loading: {
     bar: 'Carregamento',
@@ -141,6 +177,27 @@ const en: Texts = {
     button: 'Share',
     saved: 'Image saved',
     message: (score) => `I scored ${score} points in Jump Geta. Can you beat me?`,
+  },
+  ranking: {
+    title: 'Ranking',
+    ordinal: (position) => `#${position}`,
+    position: (position) => `You are #${position}`,
+    loading: 'Loading...',
+    empty: 'No scores yet.',
+    pickNick: 'Pick a nickname',
+    join: 'Join the ranking',
+    changeNick: 'Change nickname',
+    save: 'Save',
+    close: 'Close',
+    offlineMatch: "Can't reach the ranking. This run didn't count.",
+    problems: {
+      offline: "Can't reach the ranking.",
+      'match-expired': "This run went over 30 min and didn't count.",
+      rejected: "The server didn't accept this run.",
+      'nick-invalid': 'Use 3 to 12 letters and numbers.',
+      'nick-blocked': 'Pick another nickname.',
+      'nick-taken': 'That nickname is taken.',
+    },
   },
   loading: {
     bar: 'Loading',

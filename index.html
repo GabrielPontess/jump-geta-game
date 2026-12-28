@@ -53,6 +53,7 @@
       ></canvas>
       <button id="mute" class="mute" type="button" aria-pressed="false" hidden>Som: ligado</button>
       <button id="share" class="share" type="button" hidden>Compartilhar</button>
+      <button id="ranking-open" class="ranking-open" type="button" hidden>Ranking</button>
       <div id="languages" class="languages" role="group" aria-label="Idioma" hidden>
         <span id="language-label" aria-hidden="true">Idioma</span>
         <button type="button" data-language="pt" lang="pt-BR" aria-label="Português do Brasil">
@@ -96,6 +97,29 @@
     </main>
     <button id="fullscreen" class="fullscreen" type="button" hidden>Tela cheia</button>
     <p id="help" class="help"></p>
+    <dialog id="ranking" class="ranking" aria-labelledby="ranking-title">
+      <h2 id="ranking-title">Ranking</h2>
+      <p id="ranking-message" role="status"></p>
+      <form id="ranking-form">
+        <label id="ranking-label" for="ranking-nick">Escolha um nick</label>
+        <input
+          id="ranking-nick"
+          type="text"
+          maxlength="12"
+          required
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          aria-describedby="ranking-message"
+        />
+        <button id="ranking-save">Entrar no ranking</button>
+      </form>
+      <ol id="ranking-list"></ol>
+      <div class="ranking-actions">
+        <button id="ranking-change" type="button">Trocar nick</button>
+        <button id="ranking-close" type="button" autofocus>Fechar</button>
+      </div>
+    </dialog>
     <p id="status" class="visually-hidden" role="status"></p>
   </body>
 </html>
