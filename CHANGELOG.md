@@ -2,6 +2,10 @@
 
 O que mudou no Jump Geta, da versão mais nova para a mais antiga.
 
+## 1.6.0 (28/12/2026)
+
+- Na derrota, quem ainda não tem nick já recebe o convite para entrar no ranking, com os pontos da partida.
+
 ## 1.5.0 (28/12/2026)
 
 - Ranking: escolha um nick e veja sua posição entre os 100 melhores. Ele abre na tela de início e na derrota.
