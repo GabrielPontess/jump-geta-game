@@ -36,6 +36,8 @@ export interface Texts {
     readonly title: string;
     readonly ordinal: (position: number) => string;
     readonly position: (position: number) => string;
+    /** Pontos da partida que espera um nick. */
+    readonly scored: (score: number) => string;
     readonly loading: string;
     readonly empty: string;
     readonly pickNick: string;
@@ -107,6 +109,7 @@ const pt: Texts = {
     title: 'Ranking',
     ordinal: (position) => `${position}º`,
     position: (position) => `Você está em ${position}º`,
+    scored: (score) => `Você fez ${score} pontos.`,
     loading: 'Carregando...',
     empty: 'Ninguém pontuou ainda.',
     pickNick: 'Escolha um nick',
@@ -195,6 +198,7 @@ const en: Texts = {
     title: 'Ranking',
     ordinal: (position) => `#${position}`,
     position: (position) => `You are #${position}`,
+    scored: (score) => `You scored ${score} points.`,
     loading: 'Loading...',
     empty: 'No scores yet.',
     pickNick: 'Pick a nickname',

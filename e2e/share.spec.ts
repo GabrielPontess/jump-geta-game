@@ -2,6 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { expect, type Page } from '@playwright/test';
 import { test } from './test';
 
+test.use({ nick: 'Raposa' });
+
 const stage = (page: Page) => page.locator('#stage');
 const shareButton = (page: Page) => page.getByRole('button', { name: 'Compartilhar' });
 

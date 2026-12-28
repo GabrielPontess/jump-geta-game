@@ -1,4 +1,5 @@
 import type { Texts } from '../texts';
+import { isTouchDevice } from './device';
 import type { MatchResult, NickProblem, Ranking, RankingEntry, RankingList } from './ranking';
 
 interface Elements {
@@ -22,6 +23,8 @@ interface Elements {
 export class RankingPanel {
   /** O que aconteceu com a última partida. */
   private result: MatchResult | null = null;
+  /** Pontos da última partida, ou `null` se nenhuma terminou. */
+  private score: number | null = null;
   /** Por que o nick não foi salvo. */
   private nickProblem: NickProblem | null = null;
   private list: RankingList | 'offline' | null = null;
@@ -55,6 +58,8 @@ export class RankingPanel {
       nick.select();
     });
     nick.addEventListener('input', () => {
+      // Na derrota, quem ainda apertava o espaço para pular escreve no campo sem querer.
+      if (nick.value.startsWith(' ')) nick.value = nick.value.trimStart();
       this.nickProblem = null;
       this.render();
     });
@@ -73,20 +78,34 @@ export class RankingPanel {
   startMatch(): void {
     this.match++;
     this.result = null;
+    this.score = null;
     this.ranking.startMatch();
     this.render();
   }
 
   async finishMatch(score: number): Promise<void> {
     const match = this.match;
+    this.score = score;
     const result = await this.ranking.finishMatch(score);
     if (match !== this.match) return;
     this.result = result;
     this.render();
     const { status } = this.elements;
     status.textContent = `${status.textContent} ${this.resultText()}`.trim();
-    // A pessoa pode ter aberto o painel antes de a resposta chegar.
+    // O painel pode ter aberto antes de a resposta chegar.
     if (this.elements.dialog.open) await this.load();
+    // O ranking só avisa que perdeu o nick na resposta, que pode chegar depois do fim da queda.
+    else if (result === 'nick-lost' && !this.elements.open.hidden) this.askNick();
+  }
+
+  /** Na derrota, abre o painel para quem ainda não tem nick. */
+  askNick(): void {
+    if (this.elements.dialog.open || this.ranking.nick !== null) return;
+    // Sem o código da partida, os pontos não entram, e o nick não os salvaria.
+    if (this.result === 'not-started') return;
+    this.show();
+    // No celular, o foco abriria o teclado em cima do painel.
+    if (!isTouchDevice()) this.elements.nick.focus();
   }
 
   private show(): void {
@@ -181,8 +200,9 @@ export class RankingPanel {
     const { nick } = this.ranking;
     if (nickProblem) return texts.problems[nickProblem];
     if (typeof result === 'string') return this.resultText();
-    if (list === null) return texts.loading;
     if (list === 'offline') return texts.problems.offline;
+    if (nick === null && this.score !== null) return texts.scored(this.score);
+    if (list === null) return texts.loading;
     if (list.me) return texts.position(list.me.position);
     if (nick !== null) return texts.nickSaved(nick);
     return list.players.length === 0 ? texts.empty : '';

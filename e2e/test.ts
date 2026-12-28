@@ -84,10 +84,18 @@ class FakeRanking {
   }
 }
 
-export const test = base.extend<{ ranking: FakeRanking }>({
+export const test = base.extend<{ nick: string | null; ranking: FakeRanking }>({
+  /** Nick já salvo no aparelho. Sem ele, o painel do ranking abre na derrota. */
+  nick: [null, { option: true }],
   ranking: [
-    async ({ page }, use) => {
+    async ({ page, nick }, use) => {
       const ranking = new FakeRanking();
+      if (nick !== null) {
+        ranking.me = { nick, score: 0 };
+        await page.addInitScript((saved) => {
+          localStorage.setItem('jump-geta:nick', saved);
+        }, nick);
+      }
       await page.route(`${RANKING_URL}/**`, async (route) => {
         const headers = {
           'Access-Control-Allow-Origin': '*',
