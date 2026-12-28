@@ -31,6 +31,8 @@ export interface Slash {
 interface GameOptions {
   best?: number;
   random?: Random;
+  /** Segundos de partida já contados no começo, para testar o que só aparece mais à frente. */
+  headStart?: number;
 }
 
 /**
@@ -53,6 +55,7 @@ export class Game {
   slash: Slash | null = null;
 
   private readonly random: Random;
+  private readonly headStart: number;
   private field: ObstacleField;
   private gemField: GemField;
   private elapsed = 0;
@@ -60,9 +63,10 @@ export class Game {
   private freezeLeft = 0;
   private rechargeLeft = 0;
 
-  constructor({ best = 0, random = Math.random }: GameOptions = {}) {
+  constructor({ best = 0, random = Math.random, headStart = 0 }: GameOptions = {}) {
     this.best = best;
     this.random = random;
+    this.headStart = headStart;
     this.field = new ObstacleField(random);
     this.gemField = new GemField(random);
   }
@@ -149,9 +153,9 @@ export class Game {
   private start(): GameEvent[] {
     this.phase = 'playing';
     this.player = new Player();
-    this.field = new ObstacleField(this.random);
+    this.field = new ObstacleField(this.random, this.headStart);
     this.gemField = new GemField(this.random);
-    this.elapsed = 0;
+    this.elapsed = this.headStart;
     this.gemPoints = 0;
     this.gemCount = 0;
     this.slash = null;
@@ -174,7 +178,7 @@ export class Game {
     this.distance += this.speed * dt;
     if (this.player.update(dt)) events.push('jumped');
     this.gemField.update(dt, this.speed);
-    const spawned = this.field.update(dt, this.speed);
+    const spawned = this.field.update(dt, this.speed, this.score);
     if (spawned) this.gemField.spawnOver(spawned, this.speed);
 
     // Quem bate não leva a gema do mesmo instante.
@@ -209,8 +213,8 @@ export class Game {
     return this.rechargeLeft === 0;
   }
 
-  private cut(obstacles: readonly Obstacle[]): void {
-    this.field.remove(obstacles);
+  private cut(hits: readonly Obstacle[]): void {
+    const obstacles = this.field.cut(hits);
     this.slash = { obstacles, distance: this.distance, elapsed: 0 };
     this.freezeLeft = KATANA.freeze;
     this.rechargeLeft = KATANA.recharge;

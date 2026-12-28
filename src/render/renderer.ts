@@ -1,10 +1,11 @@
 import { ART_SCALE, DIFFICULTY, GAME_URL, KATANA, OBSTACLES, PLAYER, STEP, WORLD } from '../config';
 import type { Game } from '../core/game';
-import type { ObstacleKind } from '../core/obstacles';
+import { obstacleAltitude, type Obstacle } from '../core/obstacles';
 import type { GemKind } from '../core/gems';
 import type { Images } from '../engine/assets';
 import { isTouchDevice } from '../engine/device';
 import type { Message, Texts } from '../texts';
+import { ENEMIES, enemyFrame, frameCount, isEnemy, type EnemyKind } from './enemies';
 import { Sprite } from './sprite';
 import { drawText, wrapText } from './text';
 
@@ -95,6 +96,8 @@ export class Renderer {
   private readonly whole: CanvasRenderingContext2D;
   private readonly opossum: Sprite;
   private readonly eagle: Sprite;
+  private readonly ghost: Sprite;
+  private readonly enemies: Record<EnemyKind, Sprite>;
   private readonly gems: Record<GemKind, Sprite>;
   private textScale = 1;
   /** Quando o pulo atual começou, no relógio das animações. */
@@ -132,6 +135,15 @@ export class Renderer {
     this.whole = context2d(document.createElement('canvas'));
     this.opossum = new Sprite(images.opossum, 6, 0.08);
     this.eagle = new Sprite(images.eagle, 4, 0.1);
+    this.ghost = new Sprite(images.ghost, 4, 0.12);
+    const enemy = (kind: EnemyKind) => new Sprite(images[kind], frameCount(ENEMIES[kind]), 1);
+    this.enemies = {
+      samurai: enemy('samurai'),
+      archer: enemy('archer'),
+      ronin: enemy('ronin'),
+      moonSamurai: enemy('moonSamurai'),
+      werewolf: enemy('werewolf'),
+    };
     this.gems = {
       common: new Sprite(images.gem, 5, 0.1),
       gold: new Sprite(images.gemGold, 5, 0.1),
@@ -289,22 +301,30 @@ export class Renderer {
 
   private drawObstacles(game: Game, time: number, lag: number): void {
     for (const { kind, x } of game.obstacles) {
-      const left = toArt(x + (game.speed + OBSTACLES[kind].ownSpeed) * lag);
-      const top = GROUND_Y - toArt(OBSTACLES[kind].altitude + OBSTACLES[kind].height);
-      this.drawObstacle(this.scene, kind, time, left, top);
+      const drawn = { kind, x: x + (game.speed + OBSTACLES[kind].ownSpeed) * lag };
+      this.drawObstacle(this.scene, drawn, time, toArt(drawn.x), this.topOf(drawn));
     }
+  }
+
+  private topOf(obstacle: Obstacle): number {
+    return GROUND_Y - toArt(obstacleAltitude(obstacle) + OBSTACLES[obstacle.kind].height);
   }
 
   private drawObstacle(
     ctx: CanvasRenderingContext2D,
-    kind: ObstacleKind,
+    obstacle: Obstacle,
     time: number,
     left: number,
     top: number,
+    isCut = false,
   ): void {
-    if (kind === 'opossum') this.opossum.draw(ctx, time, left, top);
+    const { kind } = obstacle;
+    if (isEnemy(kind)) {
+      this.enemies[kind].drawFrame(ctx, enemyFrame(kind, obstacle, time, isCut), left, top);
+    } else if (kind === 'opossum') this.opossum.draw(ctx, time, left, top);
     else if (kind === 'eagle') this.eagle.draw(ctx, time, left, top);
-    else if (kind === 'spikes') ctx.drawImage(this.images.spikes, left, top);
+    else if (kind === 'ghost') this.ghost.draw(ctx, time, left, top);
+    else if (kind === 'spikes' || kind === 'arrow') ctx.drawImage(this.images[kind], left, top);
     else {
       const { crate } = this.images;
       const bottom = top + toArt(OBSTACLES[kind].height);
@@ -323,19 +343,22 @@ export class Renderer {
     if (upperY > SCENE_HEIGHT) return;
     const travelled = Math.max(0, game.distance - slash.distance - game.speed * lag);
 
-    for (const { kind, x } of slash.obstacles) {
+    for (const obstacle of slash.obstacles) {
+      const { kind, x } = obstacle;
       const left = toArt(x - travelled);
-      const top = GROUND_Y - toArt(OBSTACLES[kind].altitude + OBSTACLES[kind].height);
+      const top = this.topOf(obstacle);
+      const { hitbox } = OBSTACLES[kind];
+      const center = toArt(hitbox.offsetX + hitbox.width / 2);
       const width = toArt(OBSTACLES[kind].width);
       const height = toArt(OBSTACLES[kind].height);
       // Mudar o tamanho também limpa o rascunho.
       this.whole.canvas.width = width;
       this.whole.canvas.height = height;
-      this.drawObstacle(this.whole, kind, 0, 0, 0);
+      this.drawObstacle(this.whole, obstacle, 0, 0, 0, true);
       const push = Math.round(HALVES.push * t);
       // Coluna por coluna, para a borda do corte continuar em pixels inteiros.
       for (let column = 0; column < width; column++) {
-        const middle = height / 2 + (column - width / 2) * CUT_SLOPE;
+        const middle = height / 2 + (column - center) * CUT_SLOPE;
         const cut = Math.round(Math.min(height, Math.max(0, middle)));
         this.drawColumn(column, 0, cut, left + column + push, top + upperY);
         this.drawColumn(column, cut, height - cut, left + column, top + cut + lowerY);

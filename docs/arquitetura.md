@@ -24,6 +24,11 @@ O `core` não conhece o navegador. Ele recebe comandos e tempo, e devolve evento
 - **Volta da pausa com contagem.** São 3 s com tudo parado, para a pessoa se localizar.
 - **Obstáculos altos entram aos poucos.** A pilha de 2 caixas aparece aos 15 s e a de 3 aos 30 s. A de 3 só passa com o pulo duplo, e um teste tenta todos os pulos simples para garantir.
 - **Nem tudo pede pulo.** A águia entra aos 20 s e passa por cima de quem fica no chão. Os testes conferem que nenhum pulo simples passa por cima dela.
+- **Inimigos por marcos de pontos.** O fantasma entra aos 1500, e depois vem um a cada 1000. Ao bater o marco, o inimigo novo é o próximo sorteado, para a estreia ser notada.
+- **Inimigo novo não tira gema.** No sorteio, ele divide a vez com os outros inimigos e as pilhas. Caixas e espinhos, os únicos com gemas, mantêm a chance, e a pontuação segue comparável no ranking.
+- **Cada inimigo tem um jeito.** Golpe, salto e flecha dependem só da distância até Ceci, não do relógio. Assim, a lâmina aparece no mesmo instante em que a área de colisão cresce. Os testes conferem que nenhum pede mais precisão que a pilha de 2.
+- **A flecha faz parte da arqueira.** Um pulo só passa pelos dois. Se a katana corta a flecha, ela cai junto: chegaria logo depois, sem tempo para outro pulo.
+- **Teste de marco.** No computador de quem desenvolve, `?pontos=2500` começa a partida com esses pontos. Ela não vale recorde nem ranking, e o atalho não existe no jogo publicado.
 - **Gemas são opcionais.** Cada segundo vale 10 pontos, a gema roxa vale 5 e a dourada, 25. Todo obstáculo com gema passa com o pulo simples. Os testes conferem que a dourada exige o duplo e que dá para buscá-la e continuar vivo.
 - **Katana automática.** Carregada, ela transforma a batida em corte. Recarrega em 10 s e só gasta em colisão de verdade. Os testes de sobrevivência exigem zero cortes, para a katana não esconder um obstáculo impossível.
 - **Parada no corte.** O mundo para por 0,06 s, mas o pulo apertado nesse instante vale.

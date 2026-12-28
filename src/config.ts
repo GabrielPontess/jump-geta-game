@@ -46,7 +46,12 @@ export const JUMP_BUFFER = 0.1;
  * - `altitude`: altura da base do desenho em relação ao chão.
  * - `ownSpeed`: velocidade do obstáculo em direção ao jogador, somada à do chão.
  * - `unlockAt`: segundo da partida em que o obstáculo passa a ser sorteado.
+ * - `unlockScore`: marco de pontos que libera o obstáculo. Ao ser atingido, ele é o próximo sorteado.
  * - `leadTime`: segundos a mais antes dele, para dar tempo de ganhar altura.
+ * - `attack`: golpe de perto. `windup` é a distância até Ceci em que ele se prepara, `at` a do
+ *   golpe, `length` quanto o golpe dura e `reach` quanto a lâmina avança a área de colisão.
+ * - `leap`: salto por cima de quem fica no chão. Começa à distância `at` e percorre `length`.
+ * - `fall`: quanto a flecha perde de altura no caminho até Ceci.
  */
 export const OBSTACLES = {
   crate: {
@@ -55,6 +60,7 @@ export const OBSTACLES = {
     altitude: 0,
     ownSpeed: 0,
     unlockAt: 0,
+    unlockScore: 0,
     leadTime: 0,
     hitbox: { offsetX: 4, offsetY: 0, width: 56, height: 60 },
   },
@@ -64,6 +70,7 @@ export const OBSTACLES = {
     altitude: 0,
     ownSpeed: 0,
     unlockAt: 0,
+    unlockScore: 0,
     leadTime: 0,
     hitbox: { offsetX: 6, offsetY: 0, width: 78, height: 16 },
   },
@@ -73,6 +80,7 @@ export const OBSTACLES = {
     altitude: 0,
     ownSpeed: 160,
     unlockAt: 0,
+    unlockScore: 0,
     leadTime: 0,
     hitbox: { offsetX: 8, offsetY: 0, width: 50, height: 36 },
   },
@@ -82,6 +90,7 @@ export const OBSTACLES = {
     altitude: 0,
     ownSpeed: 0,
     unlockAt: 15,
+    unlockScore: 0,
     leadTime: 0.15,
     hitbox: { offsetX: 4, offsetY: 0, width: 56, height: 124 },
   },
@@ -92,6 +101,7 @@ export const OBSTACLES = {
     altitude: 104,
     ownSpeed: 120,
     unlockAt: 20,
+    unlockScore: 0,
     leadTime: 0,
     hitbox: { offsetX: 14, offsetY: 6, width: 50, height: 40 },
   },
@@ -102,8 +112,92 @@ export const OBSTACLES = {
     altitude: 0,
     ownSpeed: 0,
     unlockAt: 30,
+    unlockScore: 0,
     leadTime: 0.3,
     hitbox: { offsetX: 4, offsetY: 0, width: 56, height: 188 },
+  },
+  /** Paira rente ao chão, devagar. */
+  ghost: {
+    width: 70,
+    height: 98,
+    altitude: 10,
+    ownSpeed: 60,
+    unlockAt: 0,
+    unlockScore: 1500,
+    leadTime: 0.15,
+    hitbox: { offsetX: 12, offsetY: 0, width: 48, height: 84 },
+  },
+  /** Vem correndo e golpeia perto de Ceci. */
+  samurai: {
+    width: 168,
+    height: 132,
+    altitude: 0,
+    ownSpeed: 140,
+    unlockAt: 0,
+    unlockScore: 2500,
+    leadTime: 0.15,
+    hitbox: { offsetX: 64, offsetY: 0, width: 44, height: 84 },
+    attack: { windup: 420, at: 170, length: 225, reach: 56 },
+  },
+  /** Fica parada e atira. O mesmo pulo passa pela flecha e por ela. */
+  archer: {
+    width: 116,
+    height: 116,
+    altitude: 0,
+    ownSpeed: 0,
+    unlockAt: 0,
+    unlockScore: 3500,
+    leadTime: 0.25,
+    hitbox: { offsetX: 32, offsetY: 0, width: 32, height: 82 },
+    attack: { windup: 900, at: 440, length: 440, reach: 0 },
+  },
+  /** Nunca é sorteada: sai do arco da arqueira. */
+  arrow: {
+    width: 88,
+    height: 14,
+    altitude: 40,
+    ownSpeed: 240,
+    unlockAt: 0,
+    unlockScore: Infinity,
+    leadTime: 0,
+    hitbox: { offsetX: 6, offsetY: 2, width: 70, height: 10 },
+    fall: { length: 300, height: 12 },
+  },
+  /** Espera parado, ergue a katana e varre o chão à frente. */
+  ronin: {
+    width: 250,
+    height: 138,
+    altitude: 0,
+    ownSpeed: 0,
+    unlockAt: 0,
+    unlockScore: 4500,
+    leadTime: 0.15,
+    hitbox: { offsetX: 180, offsetY: 0, width: 46, height: 96 },
+    attack: { windup: 650, at: 230, length: 230, reach: 90 },
+  },
+  /** Samurai da Lua: vem correndo e salta. Quem fica no chão passa por baixo. */
+  moonSamurai: {
+    width: 168,
+    height: 164,
+    altitude: 0,
+    ownSpeed: 150,
+    unlockAt: 0,
+    unlockScore: 5500,
+    leadTime: 0,
+    hitbox: { offsetX: 56, offsetY: 14, width: 40, height: 80 },
+    leap: { at: 520, length: 980, height: 120 },
+  },
+  /** O mais rápido: vem em disparada e dá o bote. */
+  werewolf: {
+    width: 142,
+    height: 108,
+    altitude: 0,
+    ownSpeed: 220,
+    unlockAt: 0,
+    unlockScore: 6500,
+    leadTime: 0.15,
+    hitbox: { offsetX: 14, offsetY: 0, width: 88, height: 56 },
+    attack: { windup: 420, at: 220, length: 340, reach: 0 },
   },
 } as const;
 
