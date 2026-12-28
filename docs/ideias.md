@@ -15,14 +15,13 @@ Nada aqui está decidido. A ordem dentro de cada grupo é a sugerida.
 
 ## Motivo para voltar
 
-| Ideia               | O que muda                                                                                          | Trabalho |
-| ------------------- | --------------------------------------------------------------------------------------------------- | -------- |
-| Desafio do dia      | Mesma sequência de obstáculos para todos no dia, sem servidor                                       | Pequeno  |
-| Medalhas            | Metas como "60 s vivo", salvas no navegador                                                         | Pequeno  |
-| Bandeira do recorde | Uma marca no cenário mostra onde terminou a melhor partida                                          | Pequeno  |
-| Loja de cores       | As gemas acumulam e compram cores para Ceci                                                         | Médio    |
-| Ranking             | Nickname e melhor resultado de cada jogador. Precisa de um banco ou de uma API fora do GitHub Pages | Grande   |
-| Fantasma do recorde | A melhor partida corre junto, transparente                                                          | Grande   |
+| Ideia               | O que muda                                                    | Trabalho |
+| ------------------- | ------------------------------------------------------------- | -------- |
+| Desafio do dia      | Mesma sequência de obstáculos para todos no dia, sem servidor | Pequeno  |
+| Medalhas            | Metas como "60 s vivo", salvas no navegador                   | Pequeno  |
+| Bandeira do recorde | Uma marca no cenário mostra onde terminou a melhor partida    | Pequeno  |
+| Loja de cores       | As gemas acumulam e compram cores para Ceci                   | Médio    |
+| Fantasma do recorde | A melhor partida corre junto, transparente                    | Grande   |
 
 ## Visual e divulgação
 

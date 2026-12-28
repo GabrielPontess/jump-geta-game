@@ -2,6 +2,12 @@
 
 O que mudou no Jump Geta, da versão mais nova para a mais antiga.
 
+## 1.5.0 (28/12/2026)
+
+- Ranking: escolha um nick e veja sua posição entre os 100 melhores. Ele abre na tela de início e na derrota.
+- Se a internet cair na hora do envio, o jogo guarda a partida e tenta de novo.
+- As bordas do jogo agora são roxas.
+
 ## 1.4.1 (27/12/2026)
 
 - A tela não congela mais na hora da derrota.

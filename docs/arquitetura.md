@@ -5,7 +5,7 @@
 ```
 src/
   core/     regras: pulo, katana, obstáculos, gemas, colisão, dificuldade e placar
-  engine/   navegador: loop, comandos, áudio, imagens, carregamento, compartilhamento e armazenamento
+  engine/   navegador: loop, comandos, áudio, imagens, carregamento, compartilhamento, armazenamento e ranking
   render/   desenho no canvas
   config.ts todos os números do jogo
   texts.ts  todos os textos da tela, em português e inglês
@@ -41,6 +41,9 @@ O `core` não conhece o navegador. Ele recebe comandos e tempo, e devolve evento
 - **Tudo carregado antes de jogar.** Os sprites, os sons e a trilha são baixados e preparados na tela de carregamento, com até 3 tentativas por arquivo. Sem um sprite não há jogo. Sem um som, a pessoa escolhe. Depois de 15 s, dá para jogar sem esperar a trilha, que é quase 90% do download. Com o som desligado, ela só baixa ao religar.
 - **O som abre antes da partida.** Abrir a saída de som trava a página por uns 0,3 s e só pode ser feito em um gesto. Por isso, a primeira partida começa logo depois disso, e no toque, ao soltar o dedo. A trava fica na tela inicial, e não no meio do jogo.
 - **Imagem do resultado feita no navegador.** Um Worker gera o PNG a partir da batida, para a queda de Ceci não travar. O botão só aparece com a imagem pronta, porque o Safari pode barrar o menu de compartilhar se ele demorar a abrir. No computador, ou sem esse menu, a imagem é baixada.
+- **Ranking em uma API à parte.** Ela fica em um repositório privado e confere cada resultado antes de guardar. O jogo não espera por ela: fora do ar, a partida segue, e o botão avisa o que houve com os pontos.
+- **Nick sem cadastro.** O navegador guarda uma chave que prova de quem é o nick. Quem limpa os dados do site ou troca de aparelho escolhe outro.
+- **Partida guardada.** Se o envio falhar, o jogo tenta de novo na derrota seguinte e ao abrir o painel, enquanto a página estiver aberta. Cada partida vale por 30 min.
 
 ## Comandos
 
@@ -57,7 +60,9 @@ O `core` não conhece o navegador. Ele recebe comandos e tempo, e devolve evento
 
 As falas ficam em `src/voices/pt` e `src/voices/en`. A pessoa escolhe o idioma da voz e da tela nas bandeiras do início, e o padrão é português. O jogo baixa as falas dos dois, então a troca vale na hora. Os textos das falas ficam em `scripts/build-voices.mjs`. Para refazer uma, `npm run voices -- pt/slashed-2`. O script lê `ELEVENLABS_API_KEY` do `.env`, que não vai para o repositório nem para o jogo.
 
-Para os testes de navegador, rode antes `npx playwright install chromium`.
+Para os testes de navegador, rode antes `npx playwright install chromium`. Eles usam uma API do ranking de mentira.
+
+Em desenvolvimento, o jogo procura a API do ranking em `http://localhost:8787`. Sem ela, só o ranking fica fora do ar.
 
 ## Commits e versões
 
