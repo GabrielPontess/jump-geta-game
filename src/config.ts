@@ -3,8 +3,8 @@
 /** Endereço que vai na imagem e na mensagem do resultado. */
 export const GAME_URL = 'https://gabrielpontess.github.io/jump-geta-game/';
 
-/** API do ranking. Este endereço não existe: o de verdade entra quando ela for publicada. */
-export const RANKING_URL = 'https://ranking.invalid';
+/** API do ranking. Em desenvolvimento, o jogo chama a do computador. */
+export const RANKING_URL = 'https://jump-geta-ranking.jump-geta-api.workers.dev';
 
 export const WORLD = {
   width: 800,
