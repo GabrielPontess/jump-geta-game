@@ -113,7 +113,7 @@ canvas {
 
 /* No início, o meio é dos idiomas, e a esquerda é de Ceci. */
 .stage[data-phase='ready'] .ranking-open {
-  top: 76%;
+  top: 75%;
   right: calc(8px + max(0px, var(--safe-right) - var(--bar)));
   left: auto;
 }
