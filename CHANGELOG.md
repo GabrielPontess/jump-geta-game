@@ -2,6 +2,10 @@
 
 O que mudou no Jump Geta, da versão mais nova para a mais antiga.
 
+## 1.7.1 (28/12/2026)
+
+- Quem pausa por muito tempo não perde mais a partida no ranking. Cada partida agora vale por 10 h, com as pausas.
+
 ## 1.7.0 (28/12/2026)
 
 - Seis inimigos novos, um a cada marco de pontos:
