@@ -61,6 +61,7 @@ let texts = TEXTS[language];
 
 const rankingPanel = new RankingPanel(
   {
+    status,
     open: rankingButton,
     dialog: element('ranking', HTMLDialogElement),
     title: element('ranking-title', HTMLElement),

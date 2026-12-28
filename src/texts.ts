@@ -1,5 +1,5 @@
 import type { Step } from './engine/loader';
-import type { RankingProblem } from './engine/ranking';
+import type { MatchProblem, NickProblem } from './engine/ranking';
 
 /** Idiomas do jogo. As falas de cada um ficam em `src/voices`. */
 export type Language = 'pt' | 'en';
@@ -43,8 +43,11 @@ export interface Texts {
     readonly changeNick: string;
     readonly save: string;
     readonly close: string;
-    readonly offlineMatch: string;
-    readonly problems: Readonly<Record<RankingProblem, string>>;
+    /** A pessoa tem nick, mas ainda não pontuou. */
+    readonly nickSaved: (nick: string) => string;
+    readonly problems: Readonly<Record<NickProblem | MatchProblem, string>>;
+    /** Os mesmos avisos, no espaço que sobra no botão. */
+    readonly shortProblems: Readonly<Record<MatchProblem, string>>;
   };
   readonly loading: {
     readonly bar: string;
@@ -111,14 +114,24 @@ const pt: Texts = {
     changeNick: 'Trocar nick',
     save: 'Salvar',
     close: 'Fechar',
-    offlineMatch: 'Sem conexão com o ranking. A partida não pontuou.',
+    nickSaved: (nick) => `Nick salvo: ${nick}. Jogue para entrar na lista.`,
     problems: {
       offline: 'Sem conexão com o ranking.',
-      'match-expired': 'A partida passou de 30 min e não pontuou.',
+      'not-started': 'Sem conexão com o ranking. A partida não pontuou.',
+      pending: 'Sem conexão com o ranking. O jogo vai reenviar a partida.',
+      'match-expired': 'Cada partida vale por 30 min. Esta não pontuou.',
+      'nick-lost': 'O ranking não achou o seu nick. Escolha de novo.',
       rejected: 'O servidor não aceitou esta partida.',
       'nick-invalid': 'Use de 3 a 12 letras e números.',
       'nick-blocked': 'Escolha outro nick.',
       'nick-taken': 'Esse nick já tem dono.',
+    },
+    shortProblems: {
+      'not-started': 'não pontuou',
+      pending: 'vai reenviar',
+      'match-expired': 'não pontuou',
+      rejected: 'não pontuou',
+      'nick-lost': 'sem nick',
     },
   },
   loading: {
@@ -189,14 +202,24 @@ const en: Texts = {
     changeNick: 'Change nickname',
     save: 'Save',
     close: 'Close',
-    offlineMatch: "Can't reach the ranking. This run didn't count.",
+    nickSaved: (nick) => `Nickname saved: ${nick}. Play to join the list.`,
     problems: {
       offline: "Can't reach the ranking.",
-      'match-expired': "This run went over 30 min and didn't count.",
+      'not-started': "Can't reach the ranking. This run didn't count.",
+      pending: "Can't reach the ranking. The game will resend this run.",
+      'match-expired': "Each run is good for 30 min. This one didn't count.",
+      'nick-lost': "The ranking couldn't find your nickname. Pick one again.",
       rejected: "The server didn't accept this run.",
       'nick-invalid': 'Use 3 to 12 letters and numbers.',
       'nick-blocked': 'Pick another nickname.',
       'nick-taken': 'That nickname is taken.',
+    },
+    shortProblems: {
+      'not-started': 'not counted',
+      pending: 'will resend',
+      'match-expired': 'not counted',
+      rejected: 'not counted',
+      'nick-lost': 'no nickname',
     },
   },
   loading: {

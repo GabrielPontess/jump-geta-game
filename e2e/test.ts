@@ -6,6 +6,14 @@ interface Entry {
   score: number;
 }
 
+interface Body {
+  nick?: string;
+  score?: number;
+  matchId?: string;
+}
+
+type Answer = [status: number, body: unknown];
+
 /** API do ranking de mentira. Os testes nunca chamam a de verdade. */
 class FakeRanking {
   /** Os outros jogadores. */
@@ -14,11 +22,38 @@ class FakeRanking {
   /** Recusa que a API dá para as partidas. */
   refusal: string | null = null;
   me: Entry | null = null;
+  /** Partidas que começaram e ainda não pontuaram. */
+  private readonly matches = new Set<string>();
+  private readonly held = new Map<string, Promise<void>>();
 
-  answer(request: string, body: { nick?: string; score?: number } | null): [number, unknown] {
+  /** Segura a próxima resposta a esse pedido. Devolve quem a solta. */
+  hold(request: string): () => void {
+    let release: () => void = () => undefined;
+    this.held.set(
+      request,
+      new Promise((resolve) => {
+        release = resolve;
+      }),
+    );
+    return release;
+  }
+
+  async reply(request: string, key: string | undefined, body: Body | null): Promise<Answer> {
+    const isKnown = /^Bearer [0-9a-f]{32}$/.test(key ?? '');
+    const answer: Answer = isKnown ? this.answer(request, body) : [401, { error: 'unauthorized' }];
+    const held = this.held.get(request);
+    this.held.delete(request);
+    await held;
+    return answer;
+  }
+
+  private answer(request: string, body: Body | null): Answer {
     switch (request) {
-      case 'POST /matches':
-        return [201, { matchId: 'partida' }];
+      case 'POST /matches': {
+        const matchId = crypto.randomUUID();
+        this.matches.add(matchId);
+        return [201, { matchId }];
+      }
       case 'PUT /player': {
         const nick = body?.nick ?? '';
         if (this.others.some((other) => other.nick === nick)) return [409, { error: 'nick-taken' }];
@@ -28,6 +63,7 @@ class FakeRanking {
       case 'POST /scores':
         if (this.refusal) return [410, { error: this.refusal }];
         if (!this.me) return [404, { error: 'player-not-found' }];
+        if (!this.matches.delete(body?.matchId ?? '')) return [404, { error: 'match-not-found' }];
         this.me.score = Math.max(this.me.score, body?.score ?? 0);
         return [200, { position: this.position, best: this.me.score }];
       default: {
@@ -61,9 +97,10 @@ export const test = base.extend<{ ranking: FakeRanking }>({
         const request = route.request();
         if (ranking.isDown) return route.abort();
         if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
-        const [status, json] = ranking.answer(
+        const [status, json] = await ranking.reply(
           `${request.method()} ${new URL(request.url()).pathname}`,
-          request.postDataJSON() as { nick?: string; score?: number } | null,
+          request.headers().authorization,
+          request.postDataJSON() as Body | null,
         );
         return route.fulfill({ status, json, headers });
       });

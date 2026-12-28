@@ -1,8 +1,10 @@
 import type { Texts } from '../texts';
-import type { MatchResult, Ranking, RankingEntry, RankingList, RankingProblem } from './ranking';
+import type { MatchResult, NickProblem, Ranking, RankingEntry, RankingList } from './ranking';
 
 interface Elements {
-  /** Abre o painel. Na derrota, mostra também a posição. */
+  /** Avisos do jogo para o leitor de tela. */
+  readonly status: HTMLElement;
+  /** Abre o painel. Na derrota, mostra também a posição ou por que a partida não pontuou. */
   readonly open: HTMLButtonElement;
   readonly dialog: HTMLDialogElement;
   readonly title: HTMLElement;
@@ -21,11 +23,15 @@ export class RankingPanel {
   /** O que aconteceu com a última partida. */
   private result: MatchResult | null = null;
   /** Por que o nick não foi salvo. */
-  private nickProblem: RankingProblem | null = null;
+  private nickProblem: NickProblem | null = null;
   private list: RankingList | 'offline' | null = null;
   private isChangingNick = false;
   /** Muda a cada partida, para a resposta de uma antiga não aparecer na atual. */
   private match = 0;
+  /** Muda a cada vez que o painel abre, para ele não mostrar a recusa de um nick antigo. */
+  private opening = 0;
+  /** Muda a cada pedido da lista, para uma resposta atrasada não apagar a mais nova. */
+  private request = 0;
 
   constructor(
     private readonly elements: Elements,
@@ -45,6 +51,7 @@ export class RankingPanel {
       this.isChangingNick = true;
       nick.value = this.ranking.nick ?? '';
       this.render();
+      nick.focus();
       nick.select();
     });
     nick.addEventListener('input', () => {
@@ -76,53 +83,72 @@ export class RankingPanel {
     if (match !== this.match) return;
     this.result = result;
     this.render();
+    const { status } = this.elements;
+    status.textContent = `${status.textContent} ${this.resultText()}`.trim();
     // A pessoa pode ter aberto o painel antes de a resposta chegar.
     if (this.elements.dialog.open) await this.load();
   }
 
   private show(): void {
+    this.opening++;
     this.isChangingNick = false;
     this.nickProblem = null;
     this.list = null;
     this.elements.dialog.showModal();
     void this.load();
+    void this.sendPending();
+  }
+
+  /** Tenta de novo a partida que esperava o nick ou a conexão. */
+  private async sendPending(): Promise<void> {
+    const { match } = this;
+    const result = await this.ranking.sendPending();
+    if (result === null || match !== this.match) return;
+    // O aviso de que a última partida não pontuou continua valendo.
+    if (this.result === null || this.result === 'pending') {
+      this.result = result;
+      this.render();
+    }
+    if (typeof result === 'object') await this.load();
   }
 
   private async load(): Promise<void> {
     // O aviso de antes não vale enquanto tenta de novo.
     if (this.list === 'offline') this.list = null;
     this.render();
-    this.list = await this.ranking.list();
+    const request = ++this.request;
+    const list = await this.ranking.list();
+    if (request !== this.request) return;
+    this.list = list;
     this.render();
   }
 
   private async saveNick(): Promise<void> {
-    const { nick, save, close } = this.elements;
-    const { match } = this;
-    const previous = this.ranking.nick;
+    const { dialog, nick, save, close } = this.elements;
+    const { opening } = this;
     save.disabled = true;
-    const result = await this.ranking.saveNick(nick.value);
+    const problem = await this.ranking.saveNick(nick.value);
     save.disabled = false;
-    const isSaved = typeof result !== 'string' || this.ranking.nick !== previous;
-    if (isSaved) {
-      this.isChangingNick = false;
-      if (result && match === this.match) this.result = result;
+    const isSameOpening = dialog.open && opening === this.opening;
+    if (problem) {
+      if (!isSameOpening) return;
+      this.nickProblem = problem;
       this.render();
-      // O campo some, e o foco não pode sumir com ele.
-      if (this.elements.dialog.open) close.focus();
-      await this.load();
-    } else {
-      this.nickProblem = result;
-      this.render();
+      nick.focus();
+      return;
     }
+    this.isChangingNick = false;
+    if (this.result === 'nick-lost') this.result = null;
+    this.render();
+    // O campo some, e o foco não pode sumir com ele.
+    if (isSameOpening) close.focus();
+    await Promise.all([this.load(), this.sendPending()]);
   }
 
   private render(): void {
-    const { elements, list, result, texts } = this;
+    const { elements, list, texts } = this;
     const isAsking = this.ranking.nick === null || this.isChangingNick;
-    const position = result && typeof result === 'object' ? result.position : null;
-    elements.open.textContent =
-      position === null ? texts.title : `${texts.title}: ${texts.ordinal(position)}`;
+    elements.open.textContent = this.buttonText();
     elements.title.textContent = texts.title;
     elements.message.textContent = this.message();
     elements.form.hidden = !isAsking;
@@ -135,14 +161,30 @@ export class RankingPanel {
     elements.list.replaceChildren(...(list && list !== 'offline' ? rows(list) : []));
   }
 
+  private buttonText(): string {
+    const { result, texts } = this;
+    if (result === null) return texts.title;
+    const detail =
+      typeof result === 'object' ? texts.ordinal(result.position) : texts.shortProblems[result];
+    // No celular em pé não cabe em uma linha, e só pode quebrar depois do título.
+    return `${texts.title}: ${detail.replaceAll(' ', '\u00a0')}`;
+  }
+
+  private resultText(): string {
+    const { result, texts } = this;
+    if (result === null) return '';
+    return typeof result === 'object' ? texts.position(result.position) : texts.problems[result];
+  }
+
   private message(): string {
     const { list, nickProblem, result, texts } = this;
+    const { nick } = this.ranking;
     if (nickProblem) return texts.problems[nickProblem];
-    if (result === 'offline') return texts.offlineMatch;
-    if (typeof result === 'string') return texts.problems[result];
+    if (typeof result === 'string') return this.resultText();
     if (list === null) return texts.loading;
     if (list === 'offline') return texts.problems.offline;
     if (list.me) return texts.position(list.me.position);
+    if (nick !== null) return texts.nickSaved(nick);
     return list.players.length === 0 ? texts.empty : '';
   }
 }
