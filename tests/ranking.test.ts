@@ -2,14 +2,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Ranking } from '../src/engine/ranking';
 
 const API = 'https://api.test';
-const MINUTE = 60_000;
+const HOUR = 60 * 60_000;
 
 type Reply = [status: number, body: unknown];
 type Answer = Reply | 'offline';
 type Answers = Record<string, Answer | (() => Answer | Promise<Answer>)>;
 
 /**
- * API de mentira, com as regras da verdadeira: a partida vale por 30 min e pontua uma vez só.
+ * API de mentira, com as regras da verdadeira: a partida vale por 10 h e pontua uma vez só.
  * `answers` troca a resposta de um pedido. Todos ficam anotados.
  */
 function fakeApi(answers: Answers = {}) {
@@ -23,7 +23,7 @@ function fakeApi(answers: Answers = {}) {
     if (!match) return [404, { error: 'match-not-found' }];
     if (nick === null) return [404, { error: 'player-not-found' }];
     if (match.isUsed) return [409, { error: 'match-used' }];
-    if (Date.now() - match.startedAt > 30 * MINUTE) return [410, { error: 'match-expired' }];
+    if (Date.now() - match.startedAt > 10 * HOUR) return [410, { error: 'match-expired' }];
     match.isUsed = true;
     best = Math.max(best, body.score);
     return [200, { position: 1, best }];
@@ -80,7 +80,7 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-const wait = (minutes: number) => vi.setSystemTime(Date.now() + minutes * MINUTE);
+const wait = (hours: number) => vi.setSystemTime(Date.now() + hours * HOUR);
 
 async function withNick(api: ReturnType<typeof fakeApi>): Promise<Ranking> {
   const ranking = new Ranking(API, api.request);
@@ -98,6 +98,13 @@ describe('partida', () => {
     const api = fakeApi();
     expect(await play(await withNick(api), 500)).toEqual({ position: 1, best: 500 });
     expect(api.sent('POST /scores')).toMatchObject([{ body: { matchId: 'm1', score: 500 } }]);
+  });
+
+  it('a partida que ficou horas em pausa pontua', async () => {
+    const ranking = await withNick(fakeApi());
+    ranking.startMatch();
+    wait(3);
+    expect(await ranking.finishMatch(500)).toEqual({ position: 1, best: 500 });
   });
 
   it('os pontos chegam mesmo se a pessoa fechar a página', async () => {
@@ -247,10 +254,10 @@ describe('nick', () => {
     const api = fakeApi();
     const ranking = new Ranking(API, api.request);
     await play(ranking, 700);
-    wait(25);
+    wait(8);
     await play(ranking, 650);
     await play(ranking, 100);
-    wait(8);
+    wait(3);
     await ranking.saveNick('Raposa');
     expect(await ranking.sendPending()).toEqual({ position: 1, best: 650 });
   });
@@ -258,7 +265,7 @@ describe('nick', () => {
   it('se todas venceram, avisa', async () => {
     const ranking = new Ranking(API, fakeApi().request);
     await play(ranking, 700);
-    wait(31);
+    wait(11);
     await ranking.saveNick('Raposa');
     expect(await ranking.sendPending()).toBe('match-expired');
   });

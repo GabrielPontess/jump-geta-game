@@ -42,8 +42,8 @@ const MATCH_PROBLEMS: Readonly<Record<string, MatchProblem>> = {
 
 /** Tempo máximo de espera por uma resposta, em ms. */
 const PATIENCE = 5000;
-/** Tempo que a API aceita entre o início da partida e o envio dos pontos, em ms. */
-const MATCH_LIFETIME = 30 * 60_000;
+/** Tempo que a API aceita entre o início da partida e o envio dos pontos, em ms. Conta as pausas. */
+const MATCH_LIFETIME = 10 * 60 * 60_000;
 
 interface Match {
   readonly id: string;

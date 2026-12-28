@@ -288,7 +288,7 @@ test('partida longa demais explica por que não pontuou', async ({ page, ranking
   await open(page);
   await loseGame(page);
   await openButton(page).click();
-  await expect(panel(page)).toContainText('Cada partida vale por 30 min. Esta não pontuou.');
+  await expect(panel(page)).toContainText('Cada partida vale por 10 h. Esta não pontuou.');
   await expect(rows(page)).toHaveText([/1.*Raposa.*500/]);
 });
 
