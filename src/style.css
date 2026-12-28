@@ -1,4 +1,7 @@
 :root {
+  --border: #7b5cc4;
+  /* Mais claro, para o que está escolhido ou em foco aparecer sobre o fundo escuro. */
+  --selected: #a98bf0;
   /* Altura do jogo. Ele vai de 4:3 a 21:9 e, em tela mais estreita que isso, encosta nos lados. */
   --height: min(100dvh, 75vw);
   /* Um pixel do jogo em 800x600. Os botões crescem com ele, mas não encolhem no celular. */
@@ -57,8 +60,8 @@ body::before {
   width: min(100vw, 100dvh * 7 / 3);
   height: var(--height);
   box-shadow:
-    0 -4px #ffd54a,
-    0 4px #ffd54a,
+    0 -4px var(--border),
+    0 4px var(--border),
     0 0 40px 8px rgb(0 0 0 / 60%);
 }
 
@@ -133,7 +136,7 @@ canvas {
 }
 
 .languages button[aria-pressed='true'] {
-  border-color: #ffd54a;
+  border-color: var(--selected);
 }
 
 .languages img {
@@ -218,7 +221,7 @@ canvas {
   margin: auto;
   padding: 1.6em;
   overflow-y: auto;
-  border: 3px solid #ffd54a;
+  border: 3px solid var(--border);
   background: #1d1a2e;
   color: inherit;
   line-height: 1.8;
@@ -317,7 +320,7 @@ canvas {
 .languages button:focus-visible,
 .version:focus-visible,
 .loading button:focus-visible {
-  outline: 3px solid #ffd54a;
+  outline: 3px solid var(--selected);
 }
 
 .help {
