@@ -28,15 +28,14 @@ async function useSavedNick(page: Page, nick: string): Promise<void> {
   }, nick);
 }
 
-test('depois da derrota, a pessoa escolhe um nick e entra no ranking', async ({
+test('sem nick, o painel abre sozinho na derrota, e a partida entra no ranking', async ({
   page,
   ranking,
 }) => {
   ranking.others = [{ nick: 'Lua7', score: 9000 }];
   await open(page);
   await loseGame(page);
-  await expect(openButton(page)).toHaveText('Ranking');
-  await openButton(page).click();
+  await expect(panel(page)).toContainText(/Você fez \d+ pontos\./);
   await expect(rows(page)).toHaveText([/1.*Lua7.*9000/]);
 
   await nickField(page).fill('Raposa');
@@ -59,6 +58,52 @@ test('com nick, a partida seguinte vai sozinha, e o botão mostra a posição', 
   await loseGame(page);
   await expect(openButton(page)).toHaveText('Ranking: 1º');
   expect(ranking.me.score).toBeGreaterThan(0);
+  await expect(panel(page)).toBeHidden();
+});
+
+test('quem fecha sem escolher um nick joga de novo, e a outra derrota pede outra vez', async ({
+  page,
+}) => {
+  await open(page);
+  await loseGame(page);
+  await expect(panel(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(panel(page)).toBeHidden();
+  await loseGame(page);
+  await expect(panel(page)).toBeVisible();
+});
+
+test('no computador, o campo já espera o nick, sem os espaços de quem ainda pulava', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'No celular, o teclado cobriria o painel.');
+  await open(page);
+  await loseGame(page);
+  await expect(nickField(page)).toBeFocused();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Space');
+  await page.keyboard.type('Raposa');
+  await expect(nickField(page)).toHaveValue('Raposa');
+});
+
+test('no celular, o teclado espera o toque no campo', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'No computador, o campo já recebe o foco.');
+  await open(page);
+  await loseGame(page);
+  await expect(panel(page)).toBeVisible();
+  await expect(nickField(page)).not.toBeFocused();
+});
+
+test('sem conexão, a derrota não pede um nick que não daria para salvar', async ({
+  page,
+  ranking,
+}) => {
+  ranking.isDown = true;
+  await open(page);
+  await loseGame(page);
+  await expect(openButton(page)).toHaveText('Ranking: não pontuou');
+  await expect(panel(page)).toBeHidden();
 });
 
 test('digitar o nick não mexe no jogo', async ({ page }) => {
@@ -184,19 +229,30 @@ test('se o ranking não conhece mais o nick, avisa e pede outro', async ({ page 
   await open(page);
   await loseGame(page);
   await expect(openButton(page)).toHaveText('Ranking: sem nick');
-  await openButton(page).click();
   await expect(panel(page)).toContainText('O ranking não achou o seu nick. Escolha de novo.');
   await nickField(page).fill('Raposa');
   await nickField(page).press('Enter');
   await expect(panel(page)).toContainText('Você está em 1º');
 });
 
+test('se o aviso de nick perdido chega depois da queda, o painel abre mesmo assim', async ({
+  page,
+  ranking,
+}) => {
+  await useSavedNick(page, 'Raposa');
+  await open(page);
+  const release = ranking.hold('POST /scores');
+  await loseGame(page);
+  await expect(panel(page)).toBeHidden();
+  release();
+  await expect(panel(page)).toContainText('O ranking não achou o seu nick. Escolha de novo.');
+});
+
 test('uma lista que demorou não apaga a mais nova', async ({ page, ranking }) => {
   ranking.others = [{ nick: 'Lua7', score: 9000 }];
   await open(page);
-  await loseGame(page);
   const release = ranking.hold('GET /ranking');
-  await openButton(page).click();
+  await loseGame(page);
   await nickField(page).fill('Raposa');
   await nickField(page).press('Enter');
   await expect(rows(page)).toHaveText([/Lua7/, /Raposa/]);
@@ -303,6 +359,21 @@ for (const [name, width, height] of [
     // Com o campo do nick aberto, só a lista rola.
     await page.getByRole('button', { name: 'Trocar nick' }).click();
     await expect(nickField(page)).toBeVisible();
+    const hidden = await panel(page).evaluate(
+      (dialog) => dialog.scrollHeight - dialog.clientHeight,
+    );
+    expect(hidden).toBeLessThanOrEqual(0);
+  });
+
+  test(`o pedido do nick cabe na tela: ${name}`, async ({ page, ranking }) => {
+    ranking.others = Array.from({ length: 100 }, (_, i) => ({ nick: `n${i}`, score: 9999 }));
+    await page.setViewportSize({ width, height });
+    await open(page);
+    await loseGame(page);
+    await expect(rows(page)).toHaveCount(100);
+    await expect(nickField(page)).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('button', { name: 'Fechar' })).toBeInViewport({ ratio: 1 });
+    // Só a lista rola.
     const hidden = await panel(page).evaluate(
       (dialog) => dialog.scrollHeight - dialog.clientHeight,
     );

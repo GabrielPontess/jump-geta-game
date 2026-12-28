@@ -1,6 +1,8 @@
 import { expect, type Page } from '@playwright/test';
 import { test } from './test';
 
+test.use({ nick: 'Raposa' });
+
 const stage = (page: Page) => page.locator('#stage');
 
 async function press(page: Page, isMobile: boolean): Promise<void> {

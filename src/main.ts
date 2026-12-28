@@ -227,7 +227,10 @@ async function main(): Promise<void> {
     stage.dataset.phase = game.phase;
     languages.hidden = game.phase !== 'ready';
     versionLink.hidden = game.phase !== 'ready';
+    // No instante em que daria para recomeçar, para ninguém passar pelo pedido sem ver.
+    const isDefeatOver = rankingButton.hidden && game.canRestart;
     rankingButton.hidden = game.phase !== 'ready' && !game.canRestart;
+    if (isDefeatOver) rankingPanel.askNick();
     updateShareButton();
   };
 
