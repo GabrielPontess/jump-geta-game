@@ -44,7 +44,9 @@ test('joga uma partida completa, reinicia e guarda o recorde', async ({ page, is
   // Sem pular, a katana corta o primeiro obstáculo e o segundo encerra a partida.
   await expect(page.locator('#status')).toHaveText(/^Ceci cortou/, { timeout: 15_000 });
   await expect(stage(page)).toHaveAttribute('data-phase', 'gameOver', { timeout: 15_000 });
-  await expect(page.locator('#status')).toHaveText(/^Fim de jogo\. \d+ pontos\. Recorde: \d+\.$/);
+  await expect(page.locator('#status')).toHaveText(
+    /^Fim de jogo\. \d+ pontos\. Recorde: \d+\. Você está em 1º$/,
+  );
 
   // O reinício só vale depois de uma espera curta, então insiste até ele acontecer.
   await expect(async () => {
@@ -165,7 +167,9 @@ test('em inglês, a partida inteira fica em inglês e a escolha fica salva', asy
   await expect(stage(page)).toHaveAttribute('data-phase', 'playing');
   await expect(english).toBeHidden();
   await expect(stage(page)).toHaveAttribute('data-phase', 'gameOver', { timeout: 15_000 });
-  await expect(page.locator('#status')).toHaveText(/^Game over\. \d+ points\. Best: \d+\.$/);
+  await expect(page.locator('#status')).toHaveText(
+    /^Game over\. \d+ points\. Best: \d+\. You are #1$/,
+  );
   await expect(page.getByRole('button', { name: 'Share' })).toBeVisible();
 });
 
