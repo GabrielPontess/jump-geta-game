@@ -2,6 +2,16 @@
 
 O que mudou no Jump Geta, da versão mais nova para a mais antiga.
 
+## 1.7.0 (28/12/2026)
+
+- Seis inimigos novos, um a cada marco de pontos:
+  - 1500: o fantasma vem pairando rente ao chão.
+  - 2500: o samurai velho vem correndo e golpeia de perto.
+  - 3500: a arqueira de chifres e asas fica parada e atira. Um pulo só passa pela flecha e por ela.
+  - 4500: o ronin espera parado, ergue a katana e varre o chão.
+  - 5500: o Samurai da Lua corre e salta por cima de quem fica no chão.
+  - 6500: o lobisomem vem em disparada.
+
 ## 1.6.0 (28/12/2026)
 
 - Na derrota, quem ainda não tem nick já recebe o convite para entrar no ranking, com os pontos da partida.
