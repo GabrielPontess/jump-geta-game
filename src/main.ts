@@ -1,6 +1,6 @@
 import '@fontsource/press-start-2p/latin-400.css';
 import { version } from '../package.json';
-import { STEP } from './config';
+import { RANKING_URL, STEP } from './config';
 import { Game, type GameEvent } from './core/game';
 import { imageAssets, type Images } from './engine/assets';
 import { GameAudio } from './engine/audio';
@@ -15,6 +15,8 @@ import { listenInput } from './engine/input';
 import { Loader } from './engine/loader';
 import { showLoading } from './engine/loading-screen';
 import { startLoop } from './engine/loop';
+import { Ranking } from './engine/ranking';
+import { RankingPanel } from './engine/ranking-panel';
 import { shareImage, toImageFile } from './engine/share';
 import {
   loadBest,
@@ -38,6 +40,7 @@ const stage = element('stage', HTMLElement);
 const canvas = element('game', HTMLCanvasElement);
 const muteButton = element('mute', HTMLButtonElement);
 const shareButton = element('share', HTMLButtonElement);
+const rankingButton = element('ranking-open', HTMLButtonElement);
 const fullscreenButton = element('fullscreen', HTMLButtonElement);
 const languages = element('languages', HTMLElement);
 const languageLabel = element('language-label', HTMLElement);
@@ -55,6 +58,24 @@ const loading = {
 
 let language = loadLanguage();
 let texts = TEXTS[language];
+
+const rankingPanel = new RankingPanel(
+  {
+    open: rankingButton,
+    dialog: element('ranking', HTMLDialogElement),
+    title: element('ranking-title', HTMLElement),
+    message: element('ranking-message', HTMLElement),
+    form: element('ranking-form', HTMLFormElement),
+    label: element('ranking-label', HTMLElement),
+    nick: element('ranking-nick', HTMLInputElement),
+    save: element('ranking-save', HTMLButtonElement),
+    list: element('ranking-list', HTMLElement),
+    change: element('ranking-change', HTMLButtonElement),
+    close: element('ranking-close', HTMLButtonElement),
+  },
+  new Ranking(import.meta.env.DEV ? 'http://localhost:8787' : RANKING_URL),
+  texts.ranking,
+);
 
 /** Textos fixos da página. Já valem durante o carregamento. */
 function showPageTexts(): void {
@@ -110,6 +131,7 @@ async function main(): Promise<void> {
     showPageTexts();
     showMuted();
     showFullscreen();
+    rankingPanel.setTexts(texts.ranking);
     for (const button of languageButtons) {
       button.setAttribute('aria-pressed', String(button.dataset.language === language));
     }
@@ -155,6 +177,7 @@ async function main(): Promise<void> {
 
   const reactions: Record<GameEvent, () => void> = {
     started: () => {
+      rankingPanel.startMatch();
       audio.playMusic();
       void audio.playVoiceWhenReady('started', () => game.phase === 'playing');
       status.textContent = texts.status.started;
@@ -193,6 +216,7 @@ async function main(): Promise<void> {
     died: () => {
       audio.playDefeat();
       saveBest(game.best);
+      void rankingPanel.finishMatch(game.score);
       void prepareResult(renderer.drawResult(game, time));
       status.textContent = texts.status.died(game.score, game.best);
     },
@@ -202,6 +226,7 @@ async function main(): Promise<void> {
     stage.dataset.phase = game.phase;
     languages.hidden = game.phase !== 'ready';
     versionLink.hidden = game.phase !== 'ready';
+    rankingButton.hidden = game.phase !== 'ready' && !game.canRestart;
     updateShareButton();
   };
 

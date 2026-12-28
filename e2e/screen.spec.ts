@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from './test';
 import packageInfo from '../package.json' with { type: 'json' };
 
 const stage = (page: Page) => page.locator('#stage');
@@ -86,7 +87,7 @@ test('tudo cabe na tela em qualquer formato', async ({ page, isMobile }) => {
     });
     expect(overflow, size).toBe(false);
 
-    const selectors = ['#game', '#mute', '#languages', '#version'];
+    const selectors = ['#game', '#mute', '#languages', '#ranking-open', '#version'];
     if (!isMobile || height >= width) selectors.push('#help');
     if (isMobile) selectors.push('#fullscreen');
     const found = await boxes(page, selectors);

@@ -1,5 +1,6 @@
 import { readdirSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+import { test } from './test';
 
 const stage = (page: Page) => page.locator('#stage');
 const loading = (page: Page) => page.locator('#loading');
