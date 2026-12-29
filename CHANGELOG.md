@@ -2,6 +2,13 @@
 
 O que mudou no Jump Geta, da versão mais nova para a mais antiga.
 
+## 2.0.0 (29/12/2026)
+
+- Visual novo: os painéis viraram um torii, e os botões, as medalhas do ranking e as plaquinhas são em pixel art.
+- A pausa ganhou botões para continuar, reiniciar e voltar ao menu. O som também fica ali.
+- O fim de jogo mostra pontos, recorde e gemas em um painel, com o botão "Jogar de novo".
+- No ranking, a sua linha fica sempre à vista, mesmo fora do topo.
+
 ## 1.11.0 (29/12/2026)
 
 - O jogo ganhou uma logo em pixel art. Ela aparece no carregamento, na tela de início e na imagem de compartilhar.
