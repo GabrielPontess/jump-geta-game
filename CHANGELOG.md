@@ -2,6 +2,11 @@
 
 O que mudou no Jump Geta, da versão mais nova para a mais antiga.
 
+## 1.11.0 (29/12/2026)
+
+- O jogo ganhou uma logo em pixel art. Ela aparece no carregamento, na tela de início e na imagem de compartilhar.
+- Com o celular em pé, o botão de som fica acima do jogo, para não cobrir a logo.
+
 ## 1.10.0 (29/12/2026)
 
 - A tela de carregamento ganhou uma ilustração de Ceci e dicas do jogo, que se revezam enquanto você espera.
