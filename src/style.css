@@ -6,6 +6,11 @@
   --height: min(100dvh, 75vw);
   /* Um pixel do jogo em 800x600. Os botões crescem com ele, mas não encolhem no celular. */
   --unit: max(1px, var(--height) / 600);
+  /* Um pixel da arte nos painéis e botões. O texto tem 8 deles, e nunca menos de 10px. */
+  --p: max(1.25px, var(--height) / 300);
+  /* O mesmo, na moldura. Em tela estreita ela afina, e o espaço vai para o texto. */
+  --f: min(var(--p), 100vw / 350);
+  --gold: #ffd978;
   /* Um pixel da arte do cenário em volta. */
   --art: calc(var(--height) / 300);
   /* Recorte da câmera. Só interessa quando o jogo vai até a borda da tela. */
@@ -71,65 +76,144 @@ body::before {
   height: 100%;
 }
 
-.mute,
-.menu button,
-.panel button,
-.fullscreen,
-.loading button {
-  padding: 1em;
-  border: 0;
-  background: rgb(0 0 0 / 55%);
-  color: inherit;
+/* Botão em pixel art. O meio estica, e as pontas mantêm o desenho. */
+.button {
+  display: inline-grid;
+  place-items: center;
+  min-height: calc(27 * var(--p));
+  padding: 0 calc(2 * var(--p));
+  border: solid transparent;
+  border-width: calc(4 * var(--p)) calc(10 * var(--p)) calc(5 * var(--p));
+  border-image: url('./ui/button.png') 9 16 fill / calc(9 * var(--p)) calc(16 * var(--p)) stretch;
+  background: none;
+  color: #fff;
   font: inherit;
+  font-size: calc(8 * var(--p));
+  line-height: 1.25;
+  text-align: center;
+  text-shadow: var(--p) var(--p) #1d1a2e;
+  image-rendering: pixelated;
   cursor: pointer;
 }
 
-.mute {
-  position: absolute;
-  top: 8px;
-  right: calc(8px + max(0px, var(--safe-right) - var(--bar)));
+/* A ação principal da tela. */
+.button-main {
+  border-image-source: url('./ui/button-main.png');
 }
 
-/* Na derrota, cada botão fica de um lado do meio, para o texto de um não empurrar o outro. O toque
-   no vão entre eles é do jogo. */
-.menu {
+.button-gold {
+  border-image-source: url('./ui/button-gold.png');
+  border-image-slice: 9 15 fill;
+}
+
+.button-start {
+  min-height: calc(31 * var(--p));
+  border-image: url('./ui/button-start.png') 11 14 fill / calc(11 * var(--p)) calc(14 * var(--p))
+    stretch;
+}
+
+.button:disabled {
+  opacity: 0.55;
+}
+
+.button:active,
+button.plaque:active {
+  translate: 0 var(--p);
+}
+
+@media (hover: hover) {
+  .button:hover,
+  button.plaque:hover {
+    filter: brightness(1.15);
+  }
+}
+
+/* Plaquinha: recorde, som e tela cheia. */
+.plaque {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: calc(24 * var(--p));
+  padding: 0 0.3em;
+  border: calc(3 * var(--p)) solid transparent;
+  border-image: url('./ui/chip.png') 4 fill / calc(4 * var(--p)) stretch;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: max(10px, 6 * var(--p));
+  line-height: 1.25;
+  white-space: nowrap;
+  image-rendering: pixelated;
+}
+
+button.plaque {
+  cursor: pointer;
+}
+
+.plaque::before {
+  flex: none;
+  background: center / 100% no-repeat;
+}
+
+.sound::before {
+  content: '';
+  width: calc(16 * var(--p));
+  height: calc(12 * var(--p));
+  background-image: url('./ui/sound-on.png');
+}
+
+.sound[aria-pressed='true']::before {
+  background-image: url('./ui/sound-off.png');
+}
+
+/* A primeira gema da animação. */
+.best::before,
+.over-gems::before {
+  content: '';
+  flex: none;
+  width: calc(15 * var(--p));
+  height: calc(13 * var(--p));
+  background: url('/assets/images/gem.png') 0 0 / 100% auto no-repeat;
+}
+
+.best strong {
+  color: var(--gold);
+  font-weight: 400;
+}
+
+/* Em cima do jogo: o recorde de um lado e o som do outro. O vão entre eles é do jogo. */
+.plaques {
   position: absolute;
-  inset: 78% 4px auto;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
+  top: 8px;
+  left: calc(8px + max(0px, var(--safe-left) - var(--bar)));
+  right: calc(8px + max(0px, var(--safe-right) - var(--bar)));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
   pointer-events: none;
 }
 
-.menu button {
+.plaques .sound {
+  margin-left: auto;
   pointer-events: auto;
 }
 
-.menu .share {
-  grid-area: 1 / 1;
-  justify-self: end;
-}
-
-/* Com uma linha, tem a mesma altura do outro. */
-.menu .ranking-open {
-  grid-area: 1 / 2;
-  justify-self: start;
-  padding-block: 0.75em;
-  line-height: 1.5;
-}
-
-/* No início, os botões têm a mesma largura. Eles ficam longe do meio da tela: o navegador do celular
-   puxa para o botão um toque perto dele, e a partida não começaria. */
-.stage[data-phase='ready'] .menu {
-  top: 60%;
+/* Os botões do início ficam longe do meio da tela: o navegador do celular puxa para o botão um toque
+   perto dele, e a partida não começaria. */
+.menu {
+  position: absolute;
+  inset: 60% 4px auto;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
+  gap: 8px;
+  pointer-events: none;
 }
 
-.stage[data-phase='ready'] .menu button {
-  min-width: 13em;
+.menu .button {
+  min-width: calc(112 * var(--p));
+  pointer-events: auto;
 }
 
 /* Logo acima do chão. */
@@ -254,7 +338,7 @@ body::before {
 .loading-extra {
   display: grid;
   justify-items: center;
-  min-height: 3.8em;
+  min-height: max(3.8em, 27 * var(--p));
 }
 
 .loading-tip,
@@ -276,64 +360,151 @@ body::before {
   gap: 12px;
 }
 
-.panel {
-  width: min(100vw - 24px, 48em);
-  max-height: calc(100dvh - 24px);
+/* Painel com moldura de torii: a placa do título em cima, o conteúdo no meio e os botões na viga de
+   baixo. O meio da moldura estica, e as pontas mantêm o desenho. */
+.board {
+  --width: 306;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  flex-direction: column;
+  width: min(100vw - 8px, var(--width) * var(--p));
+  height: fit-content;
+  max-height: calc(100dvh - 8px);
   margin: auto;
-  padding: 1.6em;
-  overflow-y: auto;
-  border: 3px solid var(--border);
-  background: #1d1a2e;
-  color: inherit;
-  line-height: 1.8;
+  padding: calc(21 * var(--f)) calc(50 * var(--f)) calc(20 * var(--f) - 13.5 * var(--p));
+  border: 1px solid transparent;
+  border-image: url('./ui/frame.png') 76 90 60 fill / calc(76 * var(--f)) calc(90 * var(--f))
+    calc(60 * var(--f)) stretch;
+  background: none;
+  color: #f4f1ff;
+  font-size: calc(8 * var(--p));
+  line-height: 1.5;
+  text-shadow: var(--p) var(--p) #1d1a2e;
+  image-rendering: pixelated;
   scrollbar-color: var(--border) transparent;
 }
 
-.panel[open] {
+.board:not(dialog),
+.board[open] {
+  display: flex;
+}
+
+.board::backdrop {
+  background: rgb(10 10 30 / 60%);
+}
+
+.board h2 {
+  flex: none;
+  display: grid;
+  place-items: center;
+  height: calc(28 * var(--f));
+  margin-bottom: calc(9 * var(--f));
+  color: var(--gold);
+  font-size: calc(11 * var(--p));
+  font-weight: 400;
+  line-height: 1;
+}
+
+.board-content {
+  flex: 0 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 1.2em;
+  align-items: center;
+  gap: calc(5 * var(--p));
+  padding-block: calc(4 * var(--p));
 }
 
-.panel::backdrop {
-  background: rgb(0 0 0 / 60%);
+.board-content > .button {
+  width: calc(140 * var(--p));
+  max-width: 100%;
 }
 
-.panel h2 {
-  font-size: 1.6em;
-  font-weight: 400;
-}
-
-.panel button {
-  background: #3a3560;
-}
-
-.panel button:disabled {
-  opacity: 0.55;
-}
-
-.panel-actions {
+/* Os botões ficam no meio da viga, que tem 34 pixels de altura. */
+.board-actions {
+  flex: none;
   display: flex;
   flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 0.8em;
+  align-items: center;
+  justify-content: center;
+  gap: calc(4 * var(--p));
+  min-height: calc(27 * var(--p));
+  margin-top: calc(17 * var(--f) - 10 * var(--p));
+}
+
+/* Pausa e fim de jogo não param o jogo: o toque fora dos botões continua a partida. */
+.match {
+  pointer-events: none;
+}
+
+.match button {
+  pointer-events: auto;
+}
+
+/* O painel do ranking abre por cima do fim de jogo. */
+body:has(dialog[open]) .match {
+  opacity: 0;
+}
+
+.over {
+  --width: 364;
+}
+
+.over .board-actions {
+  flex-wrap: nowrap;
+}
+
+/* Os dois dividem a viga, para um não empurrar o outro quando a posição chega. */
+.over .board-actions .button {
+  flex: 1 1 0;
+}
+
+.over-score {
+  font-size: 2em;
+  line-height: 1.2;
+}
+
+/* Faixa do recorde. */
+.ribbon {
+  display: grid;
+  place-items: center;
+  min-height: calc(25 * var(--p));
+  padding: 0 calc(16 * var(--p));
+  border: 1px solid transparent;
+  border-image: url('./ui/ribbon.png') 9 15 fill / calc(9 * var(--p)) calc(15 * var(--p)) stretch;
+  color: var(--gold);
+}
+
+.over-gems {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+
+/* Sem a imagem pronta, só o lugar do botão. */
+.share:disabled {
+  visibility: hidden;
 }
 
 .guide {
+  --width: 380;
+  height: calc(284 * var(--p));
   /* Quantos pixels da tela cada pixel da arte ocupa. Só número inteiro, para não deformar. */
   --zoom: 1px;
 }
 
 @supports (width: round(1px, 1px)) {
   .guide {
-    --zoom: max(1px, round(1.25 * var(--unit), 1px));
+    --zoom: round(down, var(--p), 1px);
   }
 }
 
 .guide-content {
   flex: 1 1 auto;
-  min-height: 0;
-  padding-bottom: 0.4em;
+  display: block;
+  width: 100%;
+  padding-inline: calc(3 * var(--p));
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -344,8 +515,9 @@ body::before {
 
 .guide-content h3 {
   padding-bottom: 0.4em;
-  border-bottom: 3px solid var(--border);
-  font-size: 1.2em;
+  border-bottom: var(--p) solid var(--border);
+  color: var(--gold);
+  font-size: 1em;
   font-weight: 400;
 }
 
@@ -360,7 +532,7 @@ body::before {
 .guide-content li {
   display: flex;
   align-items: center;
-  gap: 1.2em;
+  gap: 0.8em;
   margin-top: 1.2em;
 }
 
@@ -385,23 +557,53 @@ body::before {
 }
 
 .guide-content em {
-  color: #ffd54a;
+  color: var(--gold);
 }
 
 .guide-content li p {
   color: #cfc8ea;
 }
 
+.ranking {
+  height: calc(276 * var(--p));
+}
+
+.ranking .board-content {
+  flex: 1 1 auto;
+}
+
+/* Emblema. Com o campo do nick aberto, o lugar é dele. */
+.ranking .board-content::before {
+  content: '';
+  flex: none;
+  width: calc(40 * var(--p));
+  height: calc(25 * var(--p));
+  background: url('./ui/badge.png') center / 100% no-repeat;
+}
+
+.ranking:has(form:not([hidden])) .board-content::before {
+  display: none;
+}
+
+/* Uma ação principal por vez. */
+.ranking:has(form:not([hidden])) #ranking-close {
+  border-image-source: url('./ui/button.png');
+}
+
 /* Guarda o lugar do aviso, para a lista não pular quando ele aparece. */
 .ranking p {
-  min-height: 1.8em;
-  color: #ffd54a;
+  min-height: 1.5em;
+  color: var(--gold);
+  text-align: center;
 }
 
 .ranking form {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.8em;
+  align-items: center;
+  justify-content: center;
+  gap: calc(3 * var(--p));
+  width: 100%;
 }
 
 .ranking label {
@@ -409,39 +611,89 @@ body::before {
 }
 
 .ranking input {
-  flex: 1 1 14.5ch;
+  flex: 1 1 12ch;
   min-width: 0;
-  padding: 0.6em;
-  border: 3px solid #fff;
+  padding: 0.35em 0.5em;
+  border: var(--p) solid var(--selected);
   background: #161b3d;
   color: inherit;
   font: inherit;
   /* Com letra menor que isso, o iPhone aproxima a página ao tocar no campo. */
   font-size: max(16px, 1em);
+  line-height: 1.25;
 }
 
 .ranking ol {
   flex: 1 1 auto;
-  min-height: 6em;
+  width: 100%;
+  min-height: calc(46 * var(--p));
   overflow-y: auto;
+  overscroll-behavior: contain;
   list-style: none;
 }
 
 .ranking li {
   display: grid;
-  grid-template-columns: 4ch minmax(0, 1fr) auto;
-  gap: 1ch;
-  padding: 0.2em 0.6em;
+  grid-template-columns: calc(27 * var(--p)) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(4 * var(--p));
+  min-height: calc(20 * var(--p));
+  padding-right: calc(5 * var(--p));
+  border: var(--p) solid #3b3d63;
+  background: #2b2d4e;
   overflow-wrap: anywhere;
 }
 
-.ranking li[aria-current] {
-  background: #3a3560;
-  color: #ffd54a;
+.ranking li + li {
+  margin-top: calc(2 * var(--p));
 }
 
-.ranking li.apart {
-  margin-top: 0.8em;
+.ranking li > :first-child {
+  text-align: center;
+}
+
+.ranking li[data-medal] > :first-child {
+  height: calc(22 * var(--p));
+  background: center / auto 100% no-repeat;
+  color: transparent;
+  text-shadow: none;
+}
+
+.ranking li[data-medal='1'] {
+  border-color: #e0aa45;
+  background: #5b4636;
+}
+
+.ranking li[data-medal='2'] {
+  border-color: #8f93ad;
+  background: #3f4460;
+}
+
+.ranking li[data-medal='3'] {
+  border-color: #b06a48;
+  background: #4d3639;
+}
+
+.ranking li[data-medal='1'] > :first-child {
+  background-image: url('./ui/medal-1.png');
+}
+
+.ranking li[data-medal='2'] > :first-child {
+  background-image: url('./ui/medal-2.png');
+}
+
+.ranking li[data-medal='3'] > :first-child {
+  background-image: url('./ui/medal-3.png');
+}
+
+/* A linha da pessoa fica à vista enquanto a lista rola. */
+.ranking li[aria-current] {
+  position: sticky;
+  top: 0;
+  bottom: 0;
+  border-color: var(--selected);
+  background: #46376f;
+  color: var(--gold);
 }
 
 /* Nenhum estilo pode vencer o atributo. */
@@ -449,13 +701,11 @@ body::before {
   display: none !important;
 }
 
-.mute:focus-visible,
-.menu button:focus-visible,
-.panel :focus-visible,
-.fullscreen:focus-visible,
+.button:focus-visible,
+.plaque:focus-visible,
+.board :focus-visible,
 .languages button:focus-visible,
-.version:focus-visible,
-.loading button:focus-visible {
+.version:focus-visible {
   outline: 3px solid var(--selected);
 }
 
@@ -502,19 +752,47 @@ body::before {
 
   /* Quatro linhas de dica ou dois botões, um embaixo do outro. */
   .loading-extra {
-    min-height: 7.4em;
+    min-height: max(7.4em, 54 * var(--p) + 12px);
   }
 
-  .stage[data-phase='ready'] .menu button {
+  .menu .button {
     min-width: 0;
   }
 }
 
-/* Celular em pé: dentro do jogo, o botão de som cobriria a logo. Em cima dele sobra espaço. */
-@media (max-width: 500px) and (max-aspect-ratio: 3/4) {
-  .mute {
+/* Celular em pé: dentro do jogo, as plaquinhas cobririam a logo. Em cima dele sobra espaço. */
+@media (max-width: 650px) and (max-aspect-ratio: 3/4) {
+  .plaques {
     top: auto;
     bottom: calc(100% + 12px);
+  }
+
+  /* O jogo fica um pouco acima do meio da tela, e o painel acompanha. */
+  .match {
+    bottom: 8em;
+  }
+
+  .guide,
+  .ranking {
+    height: calc(340 * var(--p));
+  }
+
+  /* Um botão por linha, com o principal na viga. */
+  .over .board-actions {
+    flex-flow: column-reverse;
+  }
+
+  .over .board-actions .button {
+    flex: none;
+    width: calc(140 * var(--p));
+    max-width: 100%;
+  }
+}
+
+/* Celular deitado: falta altura. */
+@media (max-height: 480px) {
+  .ranking .board-content::before {
+    display: none;
   }
 }
 
@@ -527,8 +805,14 @@ body::before {
 
   .fullscreen {
     position: fixed;
-    top: calc((100dvh - var(--height)) / 2 + 46 * var(--unit));
+    top: calc((100dvh - var(--height)) / 2 + 14px + 24 * var(--p));
     right: calc(8px + max(var(--safe-right), var(--bar)));
+  }
+
+  /* Com um painel no meio, o canto de baixo está livre. */
+  .stage:is([data-phase='paused'], [data-phase='gameOver']) ~ .fullscreen {
+    top: auto;
+    bottom: 8px;
   }
 }
 

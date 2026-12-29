@@ -131,6 +131,18 @@ export class Game {
     if (this.phase === 'playing' || this.phase === 'resuming') this.phase = 'paused';
   }
 
+  /** Troca a partida pausada por uma nova. */
+  restart(): GameEvent[] {
+    return this.phase === 'paused' ? this.start() : [];
+  }
+
+  /** Deixa a partida pausada e volta para a tela de início. */
+  quit(): void {
+    if (this.phase !== 'paused') return;
+    this.clear();
+    this.phase = 'ready';
+  }
+
   update(dt: number): GameEvent[] {
     if (this.phase === 'gameOver') {
       this.sinceGameOver += dt;
@@ -156,11 +168,17 @@ export class Game {
   }
 
   private start(): GameEvent[] {
+    this.clear(this.headStart);
     this.phase = 'playing';
+    return ['started'];
+  }
+
+  /** Apaga tudo o que é da partida. O recorde e a posição do cenário ficam. */
+  private clear(elapsed = 0): void {
     this.player = new Player();
-    this.field = new ObstacleField(this.random, this.headStart);
+    this.field = new ObstacleField(this.random, elapsed);
     this.gemField = new GemField(this.random);
-    this.elapsed = this.headStart;
+    this.elapsed = elapsed;
     this.extraPoints = 0;
     this.gemCount = 0;
     this.slash = null;
@@ -169,7 +187,6 @@ export class Game {
     this.rechargeLeft = 0;
     this.sinceGameOver = 0;
     this.isNewBest = false;
-    return ['started'];
   }
 
   private advance(dt: number): GameEvent[] {

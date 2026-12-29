@@ -7,9 +7,6 @@ import type { MatchProblem, NickProblem } from './engine/ranking';
 /** Idiomas do jogo. As falas de cada um ficam em `src/voices`. */
 export type Language = 'pt' | 'en';
 
-/** Título e linhas de baixo. */
-export type Message = readonly [string, ...string[]];
-
 /** O que o "Como jogar" desenha. A flecha aparece só no texto da arqueira. */
 export type GuideIcon = 'katana' | GemKind | Exclude<ObstacleKind, 'arrow'>;
 
@@ -42,9 +39,15 @@ export interface Texts {
   readonly newBest: string;
   /** Vai embaixo da logo. */
   readonly ready: (isTouch: boolean) => string;
-  readonly paused: (isTouch: boolean) => Message;
+  readonly pause: {
+    readonly title: string;
+    readonly resume: string;
+    readonly restart: string;
+    /** Volta para a tela de início. */
+    readonly quit: string;
+  };
   readonly gameOver: string;
-  readonly tryAgain: (isTouch: boolean) => string;
+  readonly playAgain: string;
   readonly sound: { readonly on: string; readonly off: string };
   readonly fullscreen: { readonly enter: string; readonly exit: string };
   readonly share: {
@@ -92,6 +95,7 @@ export interface Texts {
     readonly started: string;
     readonly resumed: string;
     readonly paused: string;
+    readonly quit: string;
     readonly slashed: string;
     readonly charged: string;
     readonly died: (score: number, best: number) => string;
@@ -109,13 +113,9 @@ const pt: Texts = {
   gems: (count) => `${count} ${count === 1 ? 'gema' : 'gemas'}`,
   newBest: 'Novo recorde!',
   ready: (isTouch) => (isTouch ? 'Toque para começar' : 'Espaço ou toque para começar'),
-  paused: (isTouch) => [
-    'Pausado',
-    isTouch ? 'Toque para continuar' : 'Espaço ou toque para continuar',
-  ],
+  pause: { title: 'Pausa', resume: 'Continuar', restart: 'Reiniciar', quit: 'Menu' },
   gameOver: 'Fim de jogo',
-  tryAgain: (isTouch) =>
-    isTouch ? 'Toque para tentar de novo' : 'Espaço ou toque para tentar de novo',
+  playAgain: 'Jogar de novo',
   sound: { on: 'Som: ligado', off: 'Som: desligado' },
   fullscreen: { enter: 'Tela cheia', exit: 'Sair da tela cheia' },
   share: {
@@ -331,6 +331,7 @@ const pt: Texts = {
     started: 'Partida iniciada.',
     resumed: 'Partida retomada.',
     paused: 'Jogo pausado.',
+    quit: 'De volta à tela de início.',
     slashed: 'Ceci cortou o obstáculo. A katana está recarregando.',
     charged: 'Katana carregada.',
     died: (score, best) => `Fim de jogo. ${score} pontos. Recorde: ${best}.`,
@@ -349,9 +350,9 @@ const en: Texts = {
   gems: (count) => `${count} ${count === 1 ? 'gem' : 'gems'}`,
   newBest: 'New record!',
   ready: (isTouch) => (isTouch ? 'Tap to start' : 'Space or tap to start'),
-  paused: (isTouch) => ['Paused', isTouch ? 'Tap to continue' : 'Space or tap to continue'],
+  pause: { title: 'Paused', resume: 'Resume', restart: 'Restart', quit: 'Menu' },
   gameOver: 'Game over',
-  tryAgain: (isTouch) => (isTouch ? 'Tap to try again' : 'Space or tap to try again'),
+  playAgain: 'Play again',
   sound: { on: 'Sound: on', off: 'Sound: off' },
   fullscreen: { enter: 'Full screen', exit: 'Exit full screen' },
   share: {
@@ -562,6 +563,7 @@ const en: Texts = {
     started: 'Game started.',
     resumed: 'Game resumed.',
     paused: 'Game paused.',
+    quit: 'Back to the start screen.',
     slashed: 'Ceci cut the obstacle. The katana is recharging.',
     charged: 'Katana charged.',
     died: (score, best) => `Game over. ${score} points. Best: ${best}.`,

@@ -15,6 +15,7 @@ import { listenInput } from './engine/input';
 import { Loader } from './engine/loader';
 import { showLoading } from './engine/loading-screen';
 import { startLoop } from './engine/loop';
+import { MatchPanels } from './engine/match-panels';
 import { Ranking } from './engine/ranking';
 import { RankingPanel } from './engine/ranking-panel';
 import { shareImage, toImageFile } from './engine/share';
@@ -39,9 +40,11 @@ function element<T extends HTMLElement>(id: string, type: new () => T): T {
 const stage = element('stage', HTMLElement);
 const canvas = element('game', HTMLCanvasElement);
 const muteButton = element('mute', HTMLButtonElement);
+const pauseMuteButton = element('pause-mute', HTMLButtonElement);
 const shareButton = element('share', HTMLButtonElement);
 const guideButton = element('guide-open', HTMLButtonElement);
 const rankingButton = element('ranking-open', HTMLButtonElement);
+const bestPlaque = element('best', HTMLElement);
 const fullscreenButton = element('fullscreen', HTMLButtonElement);
 const languages = element('languages', HTMLElement);
 const versionLink = element('version', HTMLAnchorElement);
@@ -63,6 +66,7 @@ const rankingPanel = new RankingPanel(
   {
     status,
     open: rankingButton,
+    result: element('ranking-result', HTMLButtonElement),
     dialog: element('ranking', HTMLDialogElement),
     title: element('ranking-title', HTMLElement),
     message: element('ranking-message', HTMLElement),
@@ -130,9 +134,12 @@ async function main(): Promise<void> {
   );
   let time = 0;
 
+  const muteButtons = [muteButton, pauseMuteButton];
   const showMuted = (): void => {
-    muteButton.textContent = muted ? texts.sound.off : texts.sound.on;
-    muteButton.setAttribute('aria-pressed', String(muted));
+    for (const button of muteButtons) {
+      button.textContent = muted ? texts.sound.off : texts.sound.on;
+      button.setAttribute('aria-pressed', String(muted));
+    }
   };
   const toggleMute = (): void => {
     muted = !muted;
@@ -146,13 +153,22 @@ async function main(): Promise<void> {
     fullscreenButton.textContent = isFullscreen() ? exit : enter;
   };
 
+  /** Escreve o recorde na plaquinha do início. */
+  const showBest = (): void => {
+    const points = document.createElement('strong');
+    points.textContent = String(game.best);
+    bestPlaque.replaceChildren(`${texts.best} `, points);
+  };
+
   const languageButtons = [...languages.querySelectorAll('button')];
   /** O que o jogo desenha na tela vem do `renderer`. O resto da página muda aqui. */
   const showLanguage = (): void => {
     showPageTexts();
     showMuted();
     showFullscreen();
+    showBest();
     guidePanel.setTexts(texts.guide);
+    matchPanels.setTexts(texts);
     rankingPanel.setTexts(texts.ranking);
     for (const button of languageButtons) {
       button.setAttribute('aria-pressed', String(button.dataset.language === language));
@@ -185,11 +201,11 @@ async function main(): Promise<void> {
     // Se demorou, a pessoa já pode ter perdido outra partida.
     if (resultCanvas === scene) resultFile = file;
   };
-  /** O botão aparece com o texto de fim, se a imagem já estiver pronta, e some ao recomeçar. */
+  /** O botão só aparece com a imagem pronta. O lugar dele fica guardado, e nada pula no painel. */
   const updateShareButton = (): void => {
     const isReady = game.canRestart && resultFile !== undefined;
-    if (shareButton.hidden && isReady) shareButton.textContent = texts.share.button;
-    shareButton.hidden = !isReady;
+    if (shareButton.disabled && isReady) shareButton.textContent = texts.share.button;
+    shareButton.disabled = !isReady;
   };
   const shareResult = async (): Promise<void> => {
     if (!resultFile) return;
@@ -246,14 +262,15 @@ async function main(): Promise<void> {
   const react = (events: GameEvent[]): void => {
     for (const event of events) reactions[event]();
     stage.dataset.phase = game.phase;
-    languages.hidden = game.phase !== 'ready';
-    versionLink.hidden = game.phase !== 'ready';
-    guideButton.hidden = game.phase !== 'ready';
-    // No instante em que daria para recomeçar, para ninguém passar pelo pedido sem ver.
-    const isDefeatOver = rankingButton.hidden && game.canRestart;
-    rankingButton.hidden = game.phase !== 'ready' && !game.canRestart;
-    if (isDefeatOver) rankingPanel.askNick();
+    const isStart = game.phase === 'ready';
+    for (const item of [languages, versionLink, guideButton, rankingButton]) item.hidden = !isStart;
+    // Só para quem já tem um.
+    bestPlaque.hidden = !isStart || game.best === 0;
+    // Na pausa, o som fica dentro do painel.
+    muteButton.hidden = game.phase === 'paused';
     updateShareButton();
+    // No instante em que daria para recomeçar, para ninguém passar pelo pedido sem ver.
+    if (matchPanels.update(game)) rankingPanel.askNick();
   };
 
   const pause = (): void => {
@@ -265,6 +282,40 @@ async function main(): Promise<void> {
     if (game.phase === 'paused') status.textContent = texts.status.paused;
     react([]);
   };
+
+  const matchPanels = new MatchPanels(
+    {
+      pause: element('pause', HTMLElement),
+      pauseTitle: element('pause-title', HTMLElement),
+      resume: element('resume', HTMLButtonElement),
+      restart: element('restart', HTMLButtonElement),
+      quit: element('quit', HTMLButtonElement),
+      over: element('over', HTMLElement),
+      overTitle: element('over-title', HTMLElement),
+      score: element('over-score', HTMLElement),
+      best: element('over-best', HTMLElement),
+      gems: element('over-gems', HTMLElement),
+      again: element('again', HTMLButtonElement),
+    },
+    {
+      press: () => {
+        react(game.press());
+      },
+      restart: () => {
+        // Partida nova, trilha do começo.
+        audio.stopMusic();
+        react(game.restart());
+      },
+      quit: () => {
+        audio.stopMusic();
+        game.quit();
+        showBest();
+        status.textContent = texts.status.quit;
+        react([]);
+      },
+    },
+    texts,
+  );
 
   const skipElapsed = startLoop(
     STEP,
@@ -296,11 +347,13 @@ async function main(): Promise<void> {
     },
     blur: pause,
   });
-  muteButton.addEventListener('click', (event) => {
-    toggleMute();
-    // Depois de um clique com o mouse, devolve o espaço para o pulo.
-    if (event.detail > 0) muteButton.blur();
-  });
+  for (const button of muteButtons) {
+    button.addEventListener('click', (event) => {
+      toggleMute();
+      // Depois de um clique com o mouse, devolve o espaço para o pulo.
+      if (event.detail > 0) button.blur();
+    });
+  }
 
   shareButton.addEventListener('click', (event) => {
     void shareResult();
@@ -319,7 +372,6 @@ async function main(): Promise<void> {
   });
 
   showLanguage();
-  muteButton.hidden = false;
   loadingScreen.remove();
   react([]);
 }
