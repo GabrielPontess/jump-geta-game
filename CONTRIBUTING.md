@@ -58,7 +58,8 @@ Se o `lint` reclamar de formatação, rode `npm run format`. O GitHub repete ess
 - **Título:** no mesmo padrão dos commits.
 - **Descrição:** o que muda, por quê, o que você testou e o que ficou pendente. Se mudou a tela, inclua uma imagem.
 - **Versão:** se muda algo para quem joga, suba a versão e escreva a entrada no `CHANGELOG.md`, em um commit separado: `chore: atualiza a versão para 2.2.0`.
-- **Merge:** quem faz é Gabriel, por rebase. Seus commits vão para a `main` como você escreveu, então deixe o histórico limpo.
+- **Aprovação:** Gabriel revisa e aprova. Se você enviar outro commit depois disso, o PR precisa de uma aprovação nova.
+- **Merge:** por rebase. Seus commits vão para a `main` como você escreveu, então deixe o histórico limpo.
 
 ## Licença
 
