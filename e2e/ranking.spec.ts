@@ -337,8 +337,9 @@ for (const [name, width, height] of [
       expect(found.y + found.height).toBeLessThanOrEqual(height);
       return found;
     };
-    const languages = await box('#languages');
-    expect((await box('#ranking-open')).x).toBeGreaterThanOrEqual(languages.x + languages.width);
+    // No início, as bandeiras ficam embaixo do botão.
+    const start = await box('#ranking-open');
+    expect((await box('#languages')).y).toBeGreaterThanOrEqual(start.y + start.height);
 
     await loseGame(page);
     await expect(openButton(page)).toHaveText('Ranking: 121º');

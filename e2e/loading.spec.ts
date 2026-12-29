@@ -133,7 +133,7 @@ test('sem um som, dá para jogar assim mesmo', async ({ page, isMobile }) => {
   await expect(stage(page)).toHaveAttribute('data-phase', 'playing');
 });
 
-test('em inglês, os avisos de carregamento também mudam', async ({ page, isMobile }) => {
+test('em inglês, os avisos de carregamento também mudam', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem('jump-geta:language', 'en');
   });
@@ -144,7 +144,7 @@ test('em inglês, os avisos de carregamento também mudam', async ({ page, isMob
   await page.route('**/died-1-*.mp3', (route) => route.fulfill({ status: 404 }));
   await button(page, 'Try again').click();
   await expect(text(page)).toHaveText('Some sounds did not load.', { timeout: 15_000 });
-  await expect(page.locator('#help')).toHaveText(isMobile ? /^Tap to jump/ : /^Space, up arrow/);
+  await expect(page.locator('#game')).toHaveAttribute('aria-label', /^Jump Geta: jump over/);
   await button(page, 'Play anyway').click();
   await expect(stage(page)).toHaveAttribute('data-phase', 'ready');
 });

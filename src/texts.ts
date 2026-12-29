@@ -1,3 +1,6 @@
+import { GEMS, KATANA, OBSTACLES, POINTS_PER_SECOND } from './config';
+import type { GemKind } from './core/gems';
+import type { ObstacleKind } from './core/obstacles';
 import type { Step } from './engine/loader';
 import type { MatchProblem, NickProblem } from './engine/ranking';
 
@@ -7,13 +10,29 @@ export type Language = 'pt' | 'en';
 /** Título e linhas de baixo. */
 export type Message = readonly [string, ...string[]];
 
+/** O que o "Como jogar" desenha. A flecha aparece só no texto da arqueira. */
+export type GuideIcon = 'katana' | GemKind | Exclude<ObstacleKind, 'arrow'>;
+
+export interface GuideRow {
+  readonly icon?: GuideIcon;
+  readonly name: string;
+  /** O que fazer ou quanto vale, em destaque. */
+  readonly action?: string;
+  readonly text: string;
+}
+
+export interface GuideSection {
+  readonly title: string;
+  readonly intro?: string;
+  readonly rows: readonly GuideRow[];
+}
+
 /** Tudo o que a pessoa lê, no placar, nos botões e no leitor de tela. */
 export interface Texts {
   /** Código do idioma da página. */
   readonly locale: string;
   readonly language: string;
   readonly canvas: string;
-  readonly help: (isTouch: boolean) => string;
   /** Para onde o número da versão leva. */
   readonly changes: string;
   readonly score: string;
@@ -31,6 +50,11 @@ export interface Texts {
     readonly button: string;
     readonly saved: string;
     readonly message: (score: number) => string;
+  };
+  readonly guide: {
+    readonly title: string;
+    readonly close: string;
+    readonly sections: (isTouch: boolean) => readonly GuideSection[];
   };
   readonly ranking: {
     readonly title: string;
@@ -74,10 +98,6 @@ const pt: Texts = {
   locale: 'pt-BR',
   language: 'Idioma',
   canvas: 'Jump Geta: pule os obstáculos e os inimigos, e fique no chão quando a águia passar',
-  help: (isTouch) =>
-    isTouch
-      ? 'Toque para pular. Deite o aparelho para ver mais longe.'
-      : 'Espaço, seta para cima ou toque para pular. P pausa. M liga e desliga o som.',
   changes: 'ver o que mudou',
   score: 'Pontos',
   best: 'Recorde',
@@ -87,8 +107,6 @@ const pt: Texts = {
   ready: (isTouch) => [
     'Jump Geta!',
     isTouch ? 'Toque para começar' : 'Espaço ou toque para começar',
-    isTouch ? 'No ar, toque de novo: pulo duplo' : 'Aperte de novo no ar para o pulo duplo',
-    'Carregada, a katana corta uma batida',
   ],
   paused: (isTouch) => [
     'Pausado',
@@ -103,6 +121,136 @@ const pt: Texts = {
     button: 'Compartilhar',
     saved: 'Imagem salva',
     message: (score) => `Fiz ${score} pontos no Jump Geta. Consegue passar?`,
+  },
+  guide: {
+    title: 'Como jogar',
+    close: 'Fechar',
+    sections: (isTouch) => [
+      {
+        title: 'Comandos',
+        rows: isTouch
+          ? [
+              { name: 'Pular', text: 'Toque na tela.' },
+              { name: 'Pulo duplo', text: 'Toque de novo no ar.' },
+              { name: 'Pausar', text: 'Saia do jogo, e ele pausa sozinho.' },
+              { name: 'Ver mais longe', text: 'Deite o aparelho.' },
+            ]
+          : [
+              { name: 'Pular', text: 'Espaço, seta para cima, clique ou toque.' },
+              { name: 'Pulo duplo', text: 'Aperte de novo no ar.' },
+              { name: 'Pausar', text: 'P ou Esc. Trocar de janela também pausa.' },
+              { name: 'Som', text: 'M liga e desliga.' },
+            ],
+      },
+      {
+        title: 'Katana',
+        rows: [
+          {
+            icon: 'katana',
+            name: 'Corte automático',
+            action: `Recarrega em ${KATANA.recharge} s`,
+            text: 'Carregada, ela corta sozinha a batida que encerraria a partida. O corte não dá pontos. A carga aparece embaixo do recorde.',
+          },
+        ],
+      },
+      {
+        title: 'Pontos',
+        intro: `Cada segundo vale ${POINTS_PER_SECOND} pontos. A corrida acelera com o tempo.`,
+        rows: [
+          {
+            icon: 'common',
+            name: 'Gema roxa',
+            action: `${GEMS.kinds.common.points} pontos`,
+            text: 'Vem em trio, no caminho do pulo simples.',
+          },
+          {
+            icon: 'gold',
+            name: 'Gema dourada',
+            action: `${GEMS.kinds.gold.points} pontos`,
+            text: 'Só o pulo duplo alcança.',
+          },
+        ],
+      },
+      {
+        title: 'Obstáculos',
+        rows: [
+          { icon: 'crate', name: 'Caixa', action: 'Pulo simples', text: 'Pode ter gemas em cima.' },
+          {
+            icon: 'spikes',
+            name: 'Espinhos',
+            action: 'Pulo simples',
+            text: 'Também podem ter gemas em cima.',
+          },
+          {
+            icon: 'opossum',
+            name: 'Gambá',
+            action: 'Pulo simples',
+            text: 'Corre na sua direção.',
+          },
+          {
+            icon: 'stack2',
+            name: 'Pilha de 2',
+            action: 'Pulo simples',
+            text: `Aparece depois de ${OBSTACLES.stack2.unlockAt} s. É quase da altura do pulo.`,
+          },
+          {
+            icon: 'eagle',
+            name: 'Águia',
+            action: 'Fique no chão',
+            text: `Aparece depois de ${OBSTACLES.eagle.unlockAt} s. Voa na altura do pulo.`,
+          },
+          {
+            icon: 'stack3',
+            name: 'Pilha de 3',
+            action: 'Pulo duplo',
+            text: `Aparece depois de ${OBSTACLES.stack3.unlockAt} s.`,
+          },
+        ],
+      },
+      {
+        title: 'Inimigos',
+        intro:
+          'Cada um estreia quando você chega aos pontos dele. Depois, pode voltar a qualquer hora.',
+        rows: [
+          {
+            icon: 'ghost',
+            name: 'Fantasma',
+            action: 'Pulo simples',
+            text: `${OBSTACLES.ghost.unlockScore} pontos. Paira rente ao chão.`,
+          },
+          {
+            icon: 'samurai',
+            name: 'Samurai velho',
+            action: 'Pulo simples',
+            text: `${OBSTACLES.samurai.unlockScore} pontos. Vem correndo e golpeia de perto.`,
+          },
+          {
+            icon: 'archer',
+            name: 'Arqueira',
+            action: 'Pulo simples',
+            text: `${OBSTACLES.archer.unlockScore} pontos. Atira uma flecha. O mesmo pulo passa pelas duas.`,
+          },
+          {
+            icon: 'ronin',
+            name: 'Ronin',
+            action: 'Pulo simples',
+            text: `${OBSTACLES.ronin.unlockScore} pontos. Espera parado e varre o chão com a katana.`,
+          },
+          {
+            icon: 'moonSamurai',
+            name: 'Samurai da Lua',
+            action: 'Fique no chão',
+            text: `${OBSTACLES.moonSamurai.unlockScore} pontos. Corre e salta por cima de você.`,
+          },
+          {
+            icon: 'werewolf',
+            name: 'Lobisomem',
+            action: 'Pulo simples',
+            text: `${OBSTACLES.werewolf.unlockScore} pontos. Vem em disparada.`,
+          },
+        ],
+      },
+    ],
   },
   ranking: {
     title: 'Ranking',
@@ -167,22 +315,13 @@ const en: Texts = {
   language: 'Language',
   canvas:
     'Jump Geta: jump over the obstacles and enemies, and stay on the ground when the eagle flies by',
-  help: (isTouch) =>
-    isTouch
-      ? 'Tap to jump. Turn the device sideways to see further ahead.'
-      : 'Space, up arrow or tap to jump. P pauses. M turns the sound on and off.',
   changes: 'see what changed',
   score: 'Score',
   best: 'Best',
   points: (score) => `${score} points`,
   gems: (count) => `${count} ${count === 1 ? 'gem' : 'gems'}`,
   newBest: 'New record!',
-  ready: (isTouch) => [
-    'Jump Geta!',
-    isTouch ? 'Tap to start' : 'Space or tap to start',
-    isTouch ? 'Tap again in the air: double jump' : 'Press again in the air to double jump',
-    'A charged katana cuts one hit',
-  ],
+  ready: (isTouch) => ['Jump Geta!', isTouch ? 'Tap to start' : 'Space or tap to start'],
   paused: (isTouch) => ['Paused', isTouch ? 'Tap to continue' : 'Space or tap to continue'],
   gameOver: 'Game over',
   tryAgain: (isTouch) => (isTouch ? 'Tap to try again' : 'Space or tap to try again'),
@@ -192,6 +331,131 @@ const en: Texts = {
     button: 'Share',
     saved: 'Image saved',
     message: (score) => `I scored ${score} points in Jump Geta. Can you beat me?`,
+  },
+  guide: {
+    title: 'How to play',
+    close: 'Close',
+    sections: (isTouch) => [
+      {
+        title: 'Controls',
+        rows: isTouch
+          ? [
+              { name: 'Jump', text: 'Tap the screen.' },
+              { name: 'Double jump', text: 'Tap again in the air.' },
+              { name: 'Pause', text: 'Leave the game and it pauses by itself.' },
+              { name: 'See further ahead', text: 'Turn the device sideways.' },
+            ]
+          : [
+              { name: 'Jump', text: 'Space, up arrow, click or tap.' },
+              { name: 'Double jump', text: 'Press again in the air.' },
+              { name: 'Pause', text: 'P or Esc. Switching windows also pauses.' },
+              { name: 'Sound', text: 'M turns it on and off.' },
+            ],
+      },
+      {
+        title: 'Katana',
+        rows: [
+          {
+            icon: 'katana',
+            name: 'Automatic cut',
+            action: `Recharges in ${KATANA.recharge} s`,
+            text: 'When charged, it cuts by itself the hit that would end the run. The cut gives no points. The charge shows below your best score.',
+          },
+        ],
+      },
+      {
+        title: 'Score',
+        intro: `Each second is worth ${POINTS_PER_SECOND} points. The run speeds up over time.`,
+        rows: [
+          {
+            icon: 'common',
+            name: 'Purple gem',
+            action: `${GEMS.kinds.common.points} points`,
+            text: 'Comes in threes, along a single jump.',
+          },
+          {
+            icon: 'gold',
+            name: 'Golden gem',
+            action: `${GEMS.kinds.gold.points} points`,
+            text: 'Only a double jump reaches it.',
+          },
+        ],
+      },
+      {
+        title: 'Obstacles',
+        rows: [
+          { icon: 'crate', name: 'Crate', action: 'Single jump', text: 'May have gems above it.' },
+          {
+            icon: 'spikes',
+            name: 'Spikes',
+            action: 'Single jump',
+            text: 'May also have gems above them.',
+          },
+          { icon: 'opossum', name: 'Opossum', action: 'Single jump', text: 'Runs towards you.' },
+          {
+            icon: 'stack2',
+            name: 'Stack of 2',
+            action: 'Single jump',
+            text: `Shows up after ${OBSTACLES.stack2.unlockAt} s. Almost as high as the jump.`,
+          },
+          {
+            icon: 'eagle',
+            name: 'Eagle',
+            action: 'Stay on the ground',
+            text: `Shows up after ${OBSTACLES.eagle.unlockAt} s. Flies at jump height.`,
+          },
+          {
+            icon: 'stack3',
+            name: 'Stack of 3',
+            action: 'Double jump',
+            text: `Shows up after ${OBSTACLES.stack3.unlockAt} s.`,
+          },
+        ],
+      },
+      {
+        title: 'Enemies',
+        intro:
+          'Each one debuts when you reach its score. After that, it can come back at any time.',
+        rows: [
+          {
+            icon: 'ghost',
+            name: 'Ghost',
+            action: 'Single jump',
+            text: `${OBSTACLES.ghost.unlockScore} points. Hovers close to the ground.`,
+          },
+          {
+            icon: 'samurai',
+            name: 'Old samurai',
+            action: 'Single jump',
+            text: `${OBSTACLES.samurai.unlockScore} points. Comes running and strikes up close.`,
+          },
+          {
+            icon: 'archer',
+            name: 'Archer',
+            action: 'Single jump',
+            text: `${OBSTACLES.archer.unlockScore} points. Shoots an arrow. The same jump clears both.`,
+          },
+          {
+            icon: 'ronin',
+            name: 'Ronin',
+            action: 'Single jump',
+            text: `${OBSTACLES.ronin.unlockScore} points. Stands still and sweeps the ground with the katana.`,
+          },
+          {
+            icon: 'moonSamurai',
+            name: 'Moon Samurai',
+            action: 'Stay on the ground',
+            text: `${OBSTACLES.moonSamurai.unlockScore} points. Runs and leaps over you.`,
+          },
+          {
+            icon: 'werewolf',
+            name: 'Werewolf',
+            action: 'Single jump',
+            text: `${OBSTACLES.werewolf.unlockScore} points. Comes at full speed.`,
+          },
+        ],
+      },
+    ],
   },
   ranking: {
     title: 'Ranking',

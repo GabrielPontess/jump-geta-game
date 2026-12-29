@@ -1,10 +1,10 @@
 import { ART_SCALE, DIFFICULTY, GAME_URL, KATANA, OBSTACLES, PLAYER, STEP, WORLD } from '../config';
 import type { Game } from '../core/game';
-import { obstacleAltitude, type Obstacle } from '../core/obstacles';
+import { obstacleAltitude, SPAWN_X, type Obstacle } from '../core/obstacles';
 import type { GemKind } from '../core/gems';
 import type { Images } from '../engine/assets';
 import { isTouchDevice } from '../engine/device';
-import type { Message, Texts } from '../texts';
+import type { GuideIcon, Message, Texts } from '../texts';
 import { ENEMIES, enemyFrame, frameCount, isEnemy, type EnemyKind } from './enemies';
 import { Sprite } from './sprite';
 import { drawText, wrapText } from './text';
@@ -69,6 +69,27 @@ function context2d(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 /** Resto da divisão, sempre positivo. */
 function wrap(value: number, size: number): number {
   return ((value % size) + size) % size;
+}
+
+/** Tira a sobra transparente em volta do desenho. */
+function trim({ canvas }: CanvasRenderingContext2D): HTMLCanvasElement {
+  const { width, height } = canvas;
+  const { data } = context2d(canvas).getImageData(0, 0, width, height);
+  let [left, top, right, bottom] = [width, height, 0, 0];
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (data[(y * width + x) * 4 + 3] === 0) continue;
+      left = Math.min(left, x);
+      top = Math.min(top, y);
+      right = Math.max(right, x + 1);
+      bottom = Math.max(bottom, y + 1);
+    }
+  }
+  const trimmed = document.createElement('canvas');
+  trimmed.width = right - left;
+  trimmed.height = bottom - top;
+  context2d(trimmed).drawImage(canvas, -left, -top);
+  return trimmed;
 }
 
 /** Converte uma medida do mundo em pixels de arte, sempre inteiros. */
@@ -162,7 +183,7 @@ export class Renderer {
   draw(game: Game, time: number, lag: number): void {
     this.drawScene(game, time, game.phase === 'playing' && !game.isFrozen ? lag : 0);
     // Os ícones fazem parte da cena para ter os pixels do mesmo tamanho.
-    this.drawCharge(game, time);
+    if (game.phase !== 'ready') this.drawCharge(game, time);
     if (game.gemCount > 0) {
       this.gems.common.drawFrame(
         this.scene,
@@ -197,6 +218,24 @@ export class Renderer {
     if (game.isNewBest) drawText(ctx, this.texts.newBest, center, 380, 20, 'center');
     drawText(ctx, GAME_URL.replace(/^https:\/\/|\/$/g, ''), center, 575, 14, 'center');
     return canvas;
+  }
+
+  /** Desenho parado para o "Como jogar", no tamanho original da arte. */
+  portrait(icon: GuideIcon): HTMLCanvasElement {
+    const ctx = context2d(document.createElement('canvas'));
+    const { canvas } = ctx;
+    if (icon === 'katana' || icon === 'common' || icon === 'gold') {
+      const sprite = icon === 'katana' ? this.katana : this.gems[icon];
+      canvas.width = sprite.width;
+      canvas.height = sprite.height;
+      sprite.drawFrame(ctx, icon === 'katana' ? ICON.full : 0, 0, 0);
+    } else {
+      canvas.width = toArt(OBSTACLES[icon].width);
+      canvas.height = toArt(OBSTACLES[icon].height);
+      // Longe de Ceci, os inimigos ainda não preparam o golpe.
+      this.drawObstacle(ctx, { kind: icon, x: SPAWN_X }, 0, 0, 0);
+    }
+    return trim(ctx);
   }
 
   /** Ícone e quantidade de gemas, centralizados juntos em `centerX`. */
@@ -453,6 +492,12 @@ export class Renderer {
   private drawScore(game: Game): void {
     const { ctx, textScale, texts } = this;
     const { scoreY, bestY, gemsTop } = this.scoreLayout();
+    const best = `${texts.best} ${pad(game.best)}`;
+    if (game.phase === 'ready') {
+      // Antes da partida, só interessa o recorde de quem já tem um.
+      if (game.best > 0) drawText(ctx, best, this.hudLeft, scoreY, 10 * textScale, 'left');
+      return;
+    }
     drawText(
       ctx,
       `${texts.score} ${pad(game.score)}`,
@@ -461,7 +506,7 @@ export class Renderer {
       14 * textScale,
       'left',
     );
-    drawText(ctx, `${texts.best} ${pad(game.best)}`, this.hudLeft, bestY, 10 * textScale, 'left');
+    drawText(ctx, best, this.hudLeft, bestY, 10 * textScale, 'left');
     if (game.gemCount > 0) {
       const middle = gemsTop + 13 + 6 * textScale;
       drawText(ctx, String(game.gemCount), this.hudLeft + 38, middle, 12 * textScale, 'left');
