@@ -12,7 +12,8 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   // O jogo só abre depois de baixar tudo, e a trilha demora em máquina carregada.
   expect: { timeout: 15_000 },
-  use: { baseURL: url, trace: 'retain-on-failure' },
+  // O service worker responderia no lugar da rede, que os testes controlam. `pwa.spec.ts` o liga.
+  use: { baseURL: url, trace: 'retain-on-failure', serviceWorkers: 'block' },
   projects: [
     // Sem placa de vídeo, uma janela maior deixa o jogo lento. `screen.spec.ts` testa as maiores.
     {

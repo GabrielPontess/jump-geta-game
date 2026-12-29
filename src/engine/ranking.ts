@@ -79,6 +79,11 @@ export class Ranking {
     return loadNick() ?? this.savedNick;
   }
 
+  /** Se alguma partida ainda não chegou. Ela só fica na memória, e recarregar a perderia. */
+  get isWaiting(): boolean {
+    return this.pending.length > 0;
+  }
+
   /** Avisa que a partida começou. O jogo não espera a resposta. */
   startMatch(): void {
     const id = this.call<{ matchId: string }>('POST', '/matches').then((reply) =>

@@ -1,8 +1,12 @@
 import { isTouchDevice } from './device';
+import { isInstalled } from './install-panel';
 
-/** O iPhone não oferece tela cheia para páginas. Lá, o jogo preenche a tela ao deitar. */
+/**
+ * O iPhone não oferece tela cheia para páginas. Lá, o jogo preenche a tela ao deitar. O app
+ * instalado já abre assim.
+ */
 export function canGoFullscreen(): boolean {
-  return isTouchDevice() && document.fullscreenEnabled;
+  return isTouchDevice() && document.fullscreenEnabled && !isInstalled;
 }
 
 export function isFullscreen(): boolean {

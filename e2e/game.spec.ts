@@ -115,7 +115,7 @@ test('salva o recorde ao sair no meio da partida e nunca grava um menor', async 
 test('com o som desligado, a trilha só é baixada ao religar', async ({ page }) => {
   let downloads = 0;
   page.on('request', (request) => {
-    if (request.url().endsWith('soundtrack.mp3')) downloads++;
+    if (/\/soundtrack-[^/]+\.mp3$/.test(request.url())) downloads++;
   });
   await page.addInitScript(() => {
     localStorage.setItem('jump-geta:muted', 'true');

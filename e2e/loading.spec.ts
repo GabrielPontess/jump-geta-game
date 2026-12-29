@@ -9,7 +9,7 @@ const text = (page: Page) => page.locator('#loading-text');
 const tip = (page: Page) => page.locator('#loading-tip');
 const button = (page: Page, name: string) => page.getByRole('button', { name });
 
-const TRACK = '**/soundtrack.mp3';
+const TRACK = '**/soundtrack-*.mp3';
 
 async function press(page: Page, isMobile: boolean): Promise<void> {
   if (isMobile) await page.locator('#game').tap();

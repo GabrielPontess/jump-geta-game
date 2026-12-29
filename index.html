@@ -9,6 +9,7 @@
     />
     <meta name="theme-color" content="#161b3d" />
     <link rel="icon" type="image/png" href="/assets/images/icon.png" />
+    <link rel="apple-touch-icon" href="/assets/images/icon-apple.png" />
     <title>Jump Geta!</title>
     <!-- Prévia do link nas conversas e redes. Os endereços precisam ser completos. -->
     <meta property="og:type" content="website" />
@@ -90,6 +91,13 @@
         <button id="ranking-open" class="button button-start" type="button" hidden>Ranking</button>
       </div>
       <div class="corner">
+        <button id="install-open" class="install-open" type="button" hidden>
+          <svg viewBox="0 0 13 13" aria-hidden="true">
+            <path
+              d="M5 0h3v5h3v1h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h-1v-1h-1v-1h3zM0 9h2v2h9v-2h2v4H0z"
+            />
+          </svg>
+        </button>
         <div id="languages" class="languages" role="group" aria-label="Idioma" hidden>
           <button type="button" data-language="pt" lang="pt-BR" aria-label="Português do Brasil">
             <img src="/src/flags/br.png" alt="" width="20" height="13" />
@@ -170,6 +178,19 @@
       </div>
     </main>
     <button id="fullscreen" class="plaque fullscreen" type="button" hidden>Tela cheia</button>
+    <button id="update" class="plaque update" type="button" hidden>Atualizar</button>
+    <dialog id="install" class="board install" aria-labelledby="install-title">
+      <h2 id="install-title">Instalar</h2>
+      <div class="board-content">
+        <p id="install-steps"></p>
+        <p id="install-warning"></p>
+      </div>
+      <div class="board-actions">
+        <button id="install-close" class="button button-main" type="button" autofocus>
+          Fechar
+        </button>
+      </div>
+    </dialog>
     <dialog id="guide" class="board guide" aria-labelledby="guide-title">
       <h2 id="guide-title">Como jogar</h2>
       <!-- Recebe o foco, para as setas já rolarem o texto. -->

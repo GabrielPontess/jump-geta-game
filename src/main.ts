@@ -12,6 +12,7 @@ import {
 } from './engine/fullscreen';
 import { GuidePanel } from './engine/guide-panel';
 import { listenInput } from './engine/input';
+import { InstallPanel } from './engine/install-panel';
 import { Loader } from './engine/loader';
 import { showLoading } from './engine/loading-screen';
 import { startLoop } from './engine/loop';
@@ -27,6 +28,7 @@ import {
   saveLanguage,
   saveMuted,
 } from './engine/storage';
+import { Updates } from './engine/updates';
 import { Renderer } from './render/renderer';
 import { FONT } from './render/text';
 import { TEXTS, type Language } from './texts';
@@ -44,8 +46,10 @@ const pauseMuteButton = element('pause-mute', HTMLButtonElement);
 const shareButton = element('share', HTMLButtonElement);
 const guideButton = element('guide-open', HTMLButtonElement);
 const rankingButton = element('ranking-open', HTMLButtonElement);
+const installButton = element('install-open', HTMLButtonElement);
 const bestPlaque = element('best', HTMLElement);
 const fullscreenButton = element('fullscreen', HTMLButtonElement);
+const updateButton = element('update', HTMLButtonElement);
 const languages = element('languages', HTMLElement);
 const versionLink = element('version', HTMLAnchorElement);
 const status = element('status', HTMLElement);
@@ -82,11 +86,24 @@ const rankingPanel = new RankingPanel(
   texts.ranking,
 );
 
+const installPanel = new InstallPanel(
+  {
+    open: installButton,
+    dialog: element('install', HTMLDialogElement),
+    title: element('install-title', HTMLElement),
+    steps: element('install-steps', HTMLElement),
+    warning: element('install-warning', HTMLElement),
+    close: element('install-close', HTMLButtonElement),
+  },
+  texts.install,
+);
+
 /** Textos fixos da página. Já valem durante o carregamento. */
 function showPageTexts(): void {
   document.documentElement.lang = texts.locale;
   canvas.setAttribute('aria-label', texts.canvas);
   languages.setAttribute('aria-label', texts.language);
+  updateButton.textContent = texts.update.button;
   versionLink.textContent = `v${version}`;
   versionLink.setAttribute('aria-label', `v${version}, ${texts.changes}`);
 }
@@ -170,6 +187,7 @@ async function main(): Promise<void> {
     guidePanel.setTexts(texts.guide);
     matchPanels.setTexts(texts);
     rankingPanel.setTexts(texts.ranking);
+    installPanel.setTexts(texts.install);
     for (const button of languageButtons) {
       button.setAttribute('aria-pressed', String(button.dataset.language === language));
     }
@@ -211,6 +229,16 @@ async function main(): Promise<void> {
     if (!resultFile) return;
     const outcome = await shareImage(resultFile, texts.share.message(game.score));
     if (outcome === 'saved') shareButton.textContent = texts.share.saved;
+  };
+
+  const updates = new Updates();
+  /** Trocar de versão recarrega a página, e isso nunca pode custar uma partida. */
+  const checkUpdates = (): void => {
+    const isIdle = (game.phase === 'ready' || game.canRestart) && !rankingPanel.isWaiting;
+    if (isIdle && updates.needsReload) updates.reload();
+    const canUpdate = isIdle && updates.isAvailable;
+    if (updateButton.hidden && canUpdate) status.textContent = texts.update.available;
+    updateButton.hidden = !canUpdate;
   };
 
   const reactions: Record<GameEvent, () => void> = {
@@ -264,6 +292,7 @@ async function main(): Promise<void> {
     stage.dataset.phase = game.phase;
     const isStart = game.phase === 'ready';
     for (const item of [languages, versionLink, guideButton, rankingButton]) item.hidden = !isStart;
+    installButton.hidden = !isStart || !installPanel.isAvailable;
     // Só para quem já tem um.
     bestPlaque.hidden = !isStart || game.best === 0;
     // Na pausa, o som fica dentro do painel.
@@ -271,6 +300,7 @@ async function main(): Promise<void> {
     updateShareButton();
     // No instante em que daria para recomeçar, para ninguém passar pelo pedido sem ver.
     if (matchPanels.update(game)) rankingPanel.askNick();
+    checkUpdates();
   };
 
   const pause = (): void => {
@@ -358,6 +388,10 @@ async function main(): Promise<void> {
   shareButton.addEventListener('click', (event) => {
     void shareResult();
     if (event.detail > 0) shareButton.blur();
+  });
+
+  updateButton.addEventListener('click', () => {
+    updates.apply();
   });
 
   fullscreenButton.hidden = !canGoFullscreen();

@@ -176,6 +176,10 @@ button.plaque {
   background: url('/assets/images/gem.png') 0 0 / 100% auto no-repeat;
 }
 
+.update {
+  color: var(--gold);
+}
+
 .best strong {
   color: var(--gold);
   font-weight: 400;
@@ -251,6 +255,24 @@ button.plaque {
 
 .languages button[aria-pressed='false'] img {
   opacity: 0.55;
+}
+
+/* Só um ícone, sem moldura, para não disputar com os botões do meio. */
+.install-open {
+  padding: calc(8 * var(--unit));
+  border: 3px solid transparent;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.install-open svg {
+  display: block;
+  width: calc(20 * var(--unit));
+  height: calc(20 * var(--unit));
+  fill: currentcolor;
+  filter: drop-shadow(2px 2px #1d1a2e);
+  shape-rendering: crispedges;
 }
 
 .version {
@@ -590,6 +612,12 @@ body:has(dialog[open]) .match {
   border-image-source: url('./ui/button.png');
 }
 
+/* Instruções de instalar no iPhone. */
+.install .board-content {
+  gap: calc(8 * var(--p));
+  text-align: center;
+}
+
 /* Guarda o lugar do aviso, para a lista não pular quando ele aparece. */
 .ranking p {
   min-height: 1.5em;
@@ -705,6 +733,7 @@ body:has(dialog[open]) .match {
 .plaque:focus-visible,
 .board :focus-visible,
 .languages button:focus-visible,
+.install-open:focus-visible,
 .version:focus-visible {
   outline: 3px solid var(--selected);
 }
@@ -803,16 +832,27 @@ body:has(dialog[open]) .match {
     --safe-right: env(safe-area-inset-right, 0px);
   }
 
-  .fullscreen {
+  .fullscreen,
+  .update {
     position: fixed;
     top: calc((100dvh - var(--height)) / 2 + 14px + 24 * var(--p));
     right: calc(8px + max(var(--safe-right), var(--bar)));
   }
 
-  /* Com um painel no meio, o canto de baixo está livre. */
-  .stage:is([data-phase='paused'], [data-phase='gameOver']) ~ .fullscreen {
+  /* Embaixo do botão de tela cheia, nos aparelhos que têm um. */
+  .fullscreen:not([hidden]) ~ .update {
+    top: calc((100dvh - var(--height)) / 2 + 20px + 48 * var(--p));
+  }
+
+  /* Com um painel no meio, os cantos de baixo estão livres. */
+  .stage:is([data-phase='paused'], [data-phase='gameOver']) ~ :is(.fullscreen, .update) {
     top: auto;
     bottom: 8px;
+  }
+
+  .stage[data-phase='gameOver'] ~ .fullscreen:not([hidden]) ~ .update {
+    right: auto;
+    left: calc(8px + max(var(--safe-left), var(--bar)));
   }
 }
 

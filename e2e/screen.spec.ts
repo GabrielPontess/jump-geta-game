@@ -51,7 +51,7 @@ test('em pé, o jogo não sai do lugar quando termina de carregar', async ({ pag
   const measured = new Promise<void>((resolve) => {
     finishLoading = resolve;
   });
-  await page.route('**/soundtrack.mp3', async (route) => {
+  await page.route('**/soundtrack-*.mp3', async (route) => {
     await measured;
     await route.continue();
   });
@@ -70,6 +70,9 @@ test('tudo cabe na tela de início em qualquer formato', async ({ page, isMobile
     localStorage.setItem('jump-geta:best', '12345');
   });
   await open(page, 1280, 720);
+  // Como o Chrome avisa que dá para instalar.
+  await page.evaluate(() => window.dispatchEvent(new Event('beforeinstallprompt')));
+  await expect(page.locator('#install-open')).toBeVisible();
   const sizes = [
     [1920, 950],
     [2560, 700],
@@ -95,7 +98,7 @@ test('tudo cabe na tela de início em qualquer formato', async ({ page, isMobile
 
     const selectors = [
       ...['#game', '#guide-open', '#ranking-open'],
-      ...['#best', '#mute', '#languages', '#version'],
+      ...['#best', '#mute', '#install-open', '#languages', '#version'],
     ];
     if (isMobile) selectors.push('#fullscreen');
     const found = await boxes(page, selectors);

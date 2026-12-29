@@ -60,11 +60,6 @@ await join(
 );
 // Vazia, carregada e brilho.
 await sharp(path('../assets-source/ceci/katana.png')).toFile(output('katana'));
-await sharp(run[0])
-  .extract({ left: 27, top: 20, width: 26, height: 26 })
-  .resize(156, 156, { kernel: 'nearest' })
-  .png()
-  .toFile(output('icon'));
 
 // Cenário do santuário: as camadas já vêm prontas, com a névoa.
 for (const [source, name] of [
