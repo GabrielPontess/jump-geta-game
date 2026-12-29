@@ -142,9 +142,13 @@ for (const [name, width, height] of [
     await tip(page).evaluate((element, value) => {
       element.textContent = value;
     }, `Dica: ${longest}`);
-    // O rosto de Ceci termina a um terço da altura.
-    const title = await loading(page).getByRole('heading').boundingBox();
-    expect(title?.y).toBeGreaterThan(height / 3);
+    // O rosto de Ceci termina a um terço da altura e, com a tela deitada, antes do meio dela.
+    const title = await loading(page).getByRole('heading', { name: 'Jump Geta!' }).boundingBox();
+    if (!title) throw new Error('A logo não está na tela.');
+    expect(title.y > height / 3 || title.x > width / 2).toBe(true);
+    expect(title.x >= 0 && title.x + title.width <= width).toBe(true);
+    const bar = await loading(page).getByRole('progressbar').boundingBox();
+    expect(bar && title.y + title.height).toBeLessThanOrEqual(bar?.y ?? 0);
     const box = await tip(page).boundingBox();
     expect(box && box.x >= 0 && box.x + box.width <= width).toBe(true);
     expect(box && box.y + box.height).toBeLessThanOrEqual(height);

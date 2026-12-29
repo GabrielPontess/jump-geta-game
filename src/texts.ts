@@ -40,7 +40,8 @@ export interface Texts {
   readonly points: (score: number) => string;
   readonly gems: (count: number) => string;
   readonly newBest: string;
-  readonly ready: (isTouch: boolean) => Message;
+  /** Vai embaixo da logo. */
+  readonly ready: (isTouch: boolean) => string;
   readonly paused: (isTouch: boolean) => Message;
   readonly gameOver: string;
   readonly tryAgain: (isTouch: boolean) => string;
@@ -107,10 +108,7 @@ const pt: Texts = {
   points: (score) => `${score} pontos`,
   gems: (count) => `${count} ${count === 1 ? 'gema' : 'gemas'}`,
   newBest: 'Novo recorde!',
-  ready: (isTouch) => [
-    'Jump Geta!',
-    isTouch ? 'Toque para começar' : 'Espaço ou toque para começar',
-  ],
+  ready: (isTouch) => (isTouch ? 'Toque para começar' : 'Espaço ou toque para começar'),
   paused: (isTouch) => [
     'Pausado',
     isTouch ? 'Toque para continuar' : 'Espaço ou toque para continuar',
@@ -350,7 +348,7 @@ const en: Texts = {
   points: (score) => `${score} points`,
   gems: (count) => `${count} ${count === 1 ? 'gem' : 'gems'}`,
   newBest: 'New record!',
-  ready: (isTouch) => ['Jump Geta!', isTouch ? 'Tap to start' : 'Space or tap to start'],
+  ready: (isTouch) => (isTouch ? 'Tap to start' : 'Space or tap to start'),
   paused: (isTouch) => ['Paused', isTouch ? 'Tap to continue' : 'Space or tap to continue'],
   gameOver: 'Game over',
   tryAgain: (isTouch) => (isTouch ? 'Tap to try again' : 'Space or tap to try again'),
