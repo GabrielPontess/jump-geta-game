@@ -163,6 +163,61 @@ describe('Game', () => {
     expect(game.countdown).toBe(RESUME_DELAY);
   });
 
+  it('reinicia a partir da pausa, com o estado limpo e o recorde mantido', () => {
+    const game = new Game({ random: () => 0 });
+    game.press();
+    run(game, 1.02);
+    game.pause();
+    const { best } = game;
+    expect(game.restart()).toEqual(['started']);
+    expect(game.phase).toBe('playing');
+    expect(game.score).toBe(0);
+    expect(game.best).toBe(best);
+    expect(game.isNewBest).toBe(false);
+  });
+
+  it('volta ao início a partir da pausa, sem nada da partida', () => {
+    // No meio do caminho até a primeira caixa, que já aparece na tela.
+    const game = new Game({ random: () => 0, headStart: 250 });
+    game.press();
+    run(game, 0.6);
+    expect(game.obstacles.length).toBeGreaterThan(0);
+    game.pause();
+    const { best } = game;
+    game.quit();
+    expect(game.phase).toBe('ready');
+    expect(game.score).toBe(0);
+    expect(game.obstacles).toEqual([]);
+    expect(game.gems).toEqual([]);
+    expect(game.charge).toBe(1);
+    expect(game.best).toBe(best);
+
+    expect(game.press()).toEqual(['started']);
+    expect(game.score).toBe(2500);
+  });
+
+  it('reiniciar e sair só valem na pausa', () => {
+    const phases: [string, Game][] = [];
+    const ready = new Game({ random: () => 0 });
+    const playing = new Game({ random: () => 0 });
+    playing.press();
+    const resuming = new Game({ random: () => 0 });
+    resuming.press();
+    resuming.pause();
+    resuming.press();
+    phases.push(
+      ['ready', ready],
+      ['playing', playing],
+      ['resuming', resuming],
+      ['gameOver', lost()],
+    );
+    for (const [phase, game] of phases) {
+      expect(game.restart()).toEqual([]);
+      game.quit();
+      expect(game.phase).toBe(phase);
+    }
+  });
+
   it('avisa quando o pulo guardado sai ao pousar', () => {
     const game = new Game({ random: () => 0 });
     game.press();

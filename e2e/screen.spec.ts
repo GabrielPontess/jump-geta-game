@@ -66,6 +66,9 @@ test('em pé, o jogo não sai do lugar quando termina de carregar', async ({ pag
 });
 
 test('tudo cabe na tela de início em qualquer formato', async ({ page, isMobile }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('jump-geta:best', '12345');
+  });
   await open(page, 1280, 720);
   const sizes = [
     [1920, 950],
@@ -73,6 +76,8 @@ test('tudo cabe na tela de início em qualquer formato', async ({ page, isMobile
     [1000, 770],
     [900, 900],
     [800, 801],
+    [600, 960],
+    [320, 568],
     [360, 640],
     [390, 844],
     [740, 360],
@@ -88,7 +93,10 @@ test('tudo cabe na tela de início em qualquer formato', async ({ page, isMobile
     });
     expect(overflow, size).toBe(false);
 
-    const selectors = ['#game', '#guide-open', '#ranking-open', '#mute', '#languages', '#version'];
+    const selectors = [
+      ...['#game', '#guide-open', '#ranking-open'],
+      ...['#best', '#mute', '#languages', '#version'],
+    ];
     if (isMobile) selectors.push('#fullscreen');
     const found = await boxes(page, selectors);
     found.forEach(({ left, top, right, bottom }, i) => {

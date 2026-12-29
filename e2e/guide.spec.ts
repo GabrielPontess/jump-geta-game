@@ -41,7 +41,7 @@ test('o botão só aparece na tela de início', async ({ page }) => {
   await expect(stage(page)).toHaveAttribute('data-phase', 'playing');
   await expect(openButton(page)).toBeHidden();
   await expect(stage(page)).toHaveAttribute('data-phase', 'gameOver', { timeout: 15_000 });
-  await expect(page.locator('#ranking-open')).toBeVisible();
+  await expect(page.locator('#ranking-result')).toBeVisible();
   await expect(openButton(page)).toBeHidden();
 });
 

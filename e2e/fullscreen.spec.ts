@@ -86,7 +86,8 @@ test.describe('no celular', () => {
     });
     expect(Math.abs(stretch - 1)).toBeLessThan(0.01);
 
-    await page.locator('#game').tap();
+    // No canto, longe dos botões da pausa.
+    await page.locator('#game').tap({ position: { x: 20, y: 150 } });
     await expect(stage(page)).toHaveAttribute('data-phase', 'playing', { timeout: 10_000 });
   });
 });

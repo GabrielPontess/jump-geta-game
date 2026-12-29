@@ -79,11 +79,15 @@
         role="img"
         aria-label="Jump Geta: pule as caixas, os espinhos e os gambás, e fique no chão quando a águia passar"
       ></canvas>
-      <button id="mute" class="mute" type="button" aria-pressed="false" hidden>Som: ligado</button>
+      <div class="plaques">
+        <p id="best" class="plaque best" hidden></p>
+        <button id="mute" class="plaque sound" type="button" aria-pressed="false" hidden>
+          Som: ligado
+        </button>
+      </div>
       <div class="menu">
-        <button id="guide-open" type="button" hidden>Como jogar</button>
-        <button id="share" class="share" type="button" hidden>Compartilhar</button>
-        <button id="ranking-open" class="ranking-open" type="button" hidden>Ranking</button>
+        <button id="guide-open" class="button button-start" type="button" hidden>Como jogar</button>
+        <button id="ranking-open" class="button button-start" type="button" hidden>Ranking</button>
       </div>
       <div class="corner">
         <div id="languages" class="languages" role="group" aria-label="Idioma" hidden>
@@ -108,6 +112,32 @@
           hidden
         ></a>
       </div>
+      <section id="pause" class="board match" aria-labelledby="pause-title" hidden>
+        <h2 id="pause-title">Pausa</h2>
+        <div class="board-content">
+          <button id="resume" class="button button-main" type="button">Continuar</button>
+          <button id="restart" class="button" type="button">Reiniciar</button>
+          <button id="quit" class="button" type="button">Menu</button>
+        </div>
+        <div class="board-actions">
+          <button id="pause-mute" class="plaque sound" type="button" aria-pressed="false">
+            Som: ligado
+          </button>
+        </div>
+      </section>
+      <section id="over" class="board match over" aria-labelledby="over-title" hidden>
+        <h2 id="over-title">Fim de jogo</h2>
+        <div class="board-content">
+          <p id="over-score" class="over-score"></p>
+          <p id="over-best" class="ribbon"></p>
+          <p id="over-gems" class="over-gems"></p>
+          <button id="share" class="button share" type="button" disabled>Compartilhar</button>
+        </div>
+        <div class="board-actions">
+          <button id="again" class="button button-gold" type="button">Jogar de novo</button>
+          <button id="ranking-result" class="button" type="button">Ranking</button>
+        </div>
+      </section>
       <div id="loading" class="loading">
         <h1>
           <img src="/assets/images/logo-loading.png" alt="Jump Geta!" width="155" height="134" />
@@ -131,49 +161,55 @@
         <div class="loading-extra">
           <p id="loading-tip" class="loading-tip"></p>
           <div class="loading-choices">
-            <button id="loading-retry" type="button" hidden>Tentar de novo</button>
-            <button id="loading-skip" type="button" hidden>Jogar assim mesmo</button>
+            <button id="loading-retry" class="button button-main" type="button" hidden>
+              Tentar de novo
+            </button>
+            <button id="loading-skip" class="button" type="button" hidden>Jogar assim mesmo</button>
           </div>
         </div>
       </div>
     </main>
-    <button id="fullscreen" class="fullscreen" type="button" hidden>Tela cheia</button>
-    <dialog id="guide" class="panel guide" aria-labelledby="guide-title">
+    <button id="fullscreen" class="plaque fullscreen" type="button" hidden>Tela cheia</button>
+    <dialog id="guide" class="board guide" aria-labelledby="guide-title">
       <h2 id="guide-title">Como jogar</h2>
       <!-- Recebe o foco, para as setas já rolarem o texto. -->
       <div
         id="guide-content"
-        class="guide-content"
+        class="board-content guide-content"
         role="region"
         aria-labelledby="guide-title"
         tabindex="0"
         autofocus
       ></div>
-      <div class="panel-actions">
-        <button id="guide-close" type="button">Fechar</button>
+      <div class="board-actions">
+        <button id="guide-close" class="button button-main" type="button">Fechar</button>
       </div>
     </dialog>
-    <dialog id="ranking" class="panel ranking" aria-labelledby="ranking-title">
+    <dialog id="ranking" class="board ranking" aria-labelledby="ranking-title">
       <h2 id="ranking-title">Ranking</h2>
-      <p id="ranking-message" role="status"></p>
-      <form id="ranking-form">
-        <label id="ranking-label" for="ranking-nick">Escolha um nick</label>
-        <input
-          id="ranking-nick"
-          type="text"
-          maxlength="12"
-          required
-          autocomplete="off"
-          autocapitalize="off"
-          spellcheck="false"
-          aria-describedby="ranking-message"
-        />
-        <button id="ranking-save">Entrar no ranking</button>
-      </form>
-      <ol id="ranking-list"></ol>
-      <div class="panel-actions">
-        <button id="ranking-change" type="button">Trocar nick</button>
-        <button id="ranking-close" type="button" autofocus>Fechar</button>
+      <div class="board-content">
+        <p id="ranking-message" role="status"></p>
+        <form id="ranking-form">
+          <label id="ranking-label" for="ranking-nick">Escolha um nick</label>
+          <input
+            id="ranking-nick"
+            type="text"
+            maxlength="12"
+            required
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-describedby="ranking-message"
+          />
+          <button id="ranking-save" class="button button-main">Entrar no ranking</button>
+        </form>
+        <ol id="ranking-list"></ol>
+      </div>
+      <div class="board-actions">
+        <button id="ranking-change" class="button" type="button">Trocar nick</button>
+        <button id="ranking-close" class="button button-main" type="button" autofocus>
+          Fechar
+        </button>
       </div>
     </dialog>
     <p id="status" class="visually-hidden" role="status"></p>

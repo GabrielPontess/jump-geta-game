@@ -5,8 +5,10 @@ import type { MatchResult, NickProblem, Ranking, RankingEntry, RankingList } fro
 interface Elements {
   /** Avisos do jogo para o leitor de tela. */
   readonly status: HTMLElement;
-  /** Abre o painel. Na derrota, mostra também a posição ou por que a partida não pontuou. */
+  /** Abre o painel na tela de início. */
   readonly open: HTMLButtonElement;
+  /** Abre o painel na derrota e mostra a posição ou por que a partida não pontuou. */
+  readonly result: HTMLButtonElement;
   readonly dialog: HTMLDialogElement;
   readonly title: HTMLElement;
   readonly message: HTMLElement;
@@ -19,7 +21,7 @@ interface Elements {
   readonly close: HTMLButtonElement;
 }
 
-/** Botão e painel do ranking. Quem decide quando o botão aparece é o jogo. */
+/** Botões e painel do ranking. Quem decide quando cada botão aparece é o jogo. */
 export class RankingPanel {
   /** O que aconteceu com a última partida. */
   private result: MatchResult | null = null;
@@ -29,6 +31,8 @@ export class RankingPanel {
   private nickProblem: NickProblem | null = null;
   private list: RankingList | 'offline' | null = null;
   private isChangingNick = false;
+  /** O fim de jogo já apareceu. Antes disso, o painel não abre por cima da queda. */
+  private isOver = false;
   /** Muda a cada partida, para a resposta de uma antiga não aparecer na atual. */
   private match = 0;
   /** Muda a cada vez que o painel abre, para ele não mostrar a recusa de um nick antigo. */
@@ -41,12 +45,14 @@ export class RankingPanel {
     private readonly ranking: Ranking,
     private texts: Texts['ranking'],
   ) {
-    const { open, dialog, form, nick, change, close } = elements;
-    open.addEventListener('click', (event) => {
-      // Depois de um clique com o mouse, devolve o espaço para o pulo ao fechar.
-      if (event.detail > 0) open.blur();
-      this.show();
-    });
+    const { open, result, dialog, form, nick, change, close } = elements;
+    for (const button of [open, result]) {
+      button.addEventListener('click', (event) => {
+        // Depois de um clique com o mouse, devolve o espaço para o pulo ao fechar.
+        if (event.detail > 0) button.blur();
+        this.show();
+      });
+    }
     close.addEventListener('click', () => {
       dialog.close();
     });
@@ -77,6 +83,7 @@ export class RankingPanel {
 
   startMatch(): void {
     this.match++;
+    this.isOver = false;
     this.result = null;
     this.score = null;
     this.ranking.startMatch();
@@ -95,11 +102,12 @@ export class RankingPanel {
     // O painel pode ter aberto antes de a resposta chegar.
     if (this.elements.dialog.open) await this.load();
     // O ranking só avisa que perdeu o nick na resposta, que pode chegar depois do fim da queda.
-    else if (result === 'nick-lost' && !this.elements.open.hidden) this.askNick();
+    else if (result === 'nick-lost' && this.isOver) this.askNick();
   }
 
   /** Na derrota, abre o painel para quem ainda não tem nick. */
   askNick(): void {
+    this.isOver = true;
     if (this.elements.dialog.open || this.ranking.nick !== null) return;
     // Sem o código da partida, os pontos não entram, e o nick não os salvaria.
     if (this.result === 'not-started') return;
@@ -167,7 +175,8 @@ export class RankingPanel {
   private render(): void {
     const { elements, list, texts } = this;
     const isAsking = this.ranking.nick === null || this.isChangingNick;
-    elements.open.textContent = this.buttonText();
+    elements.open.textContent = texts.title;
+    elements.result.textContent = this.resultButtonText();
     elements.title.textContent = texts.title;
     elements.message.textContent = this.message();
     elements.form.hidden = !isAsking;
@@ -180,12 +189,12 @@ export class RankingPanel {
     elements.list.replaceChildren(...(list && list !== 'offline' ? rows(list) : []));
   }
 
-  private buttonText(): string {
+  private resultButtonText(): string {
     const { result, texts } = this;
     if (result === null) return texts.title;
     const detail =
       typeof result === 'object' ? texts.ordinal(result.position) : texts.shortProblems[result];
-    // No celular em pé não cabe em uma linha, e só pode quebrar depois do título.
+    // Quando não cabe em uma linha, só pode quebrar depois do título.
     return `${texts.title}: ${detail.replaceAll(' ', '\u00a0')}`;
   }
 
@@ -224,6 +233,8 @@ function rows({ players, me }: RankingList): HTMLElement[] {
 function row({ position, nick, score }: RankingEntry, isMe: boolean): HTMLElement {
   const item = document.createElement('li');
   if (isMe) item.setAttribute('aria-current', 'true');
+  // O CSS troca o número pela medalha. O leitor de tela continua lendo a posição.
+  if (position <= 3) item.dataset.medal = String(position);
   for (const value of [position, nick, score]) {
     const cell = document.createElement('span');
     // O nick vem de outra pessoa: entra como texto, e nunca como HTML.

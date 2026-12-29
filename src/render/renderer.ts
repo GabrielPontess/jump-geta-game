@@ -14,10 +14,10 @@ import { obstacleAltitude, SPAWN_X, type Obstacle } from '../core/obstacles';
 import type { GemKind } from '../core/gems';
 import type { Images } from '../engine/assets';
 import { isTouchDevice } from '../engine/device';
-import type { GuideIcon, Message, Texts } from '../texts';
+import type { GuideIcon, Texts } from '../texts';
 import { ENEMIES, enemyFrame, frameCount, isEnemy, type EnemyKind } from './enemies';
 import { Sprite } from './sprite';
-import { drawText, wrapText } from './text';
+import { drawText } from './text';
 
 // Medidas da cena, em pixels de arte.
 const SCENE_HEIGHT = WORLD.height / ART_SCALE;
@@ -516,14 +516,11 @@ export class Renderer {
   }
 
   private drawScore(game: Game): void {
+    // Na tela de início, o recorde é uma plaquinha da página.
+    if (game.phase === 'ready') return;
     const { ctx, textScale, texts } = this;
     const { scoreY, bestY, gemsTop } = this.scoreLayout();
     const best = `${texts.best} ${pad(game.best)}`;
-    if (game.phase === 'ready') {
-      // Antes da partida, só interessa o recorde de quem já tem um.
-      if (game.best > 0) drawText(ctx, best, this.hudLeft, scoreY, 10 * textScale, 'left');
-      return;
-    }
     drawText(
       ctx,
       `${texts.score} ${pad(game.score)}`,
@@ -563,26 +560,12 @@ export class Renderer {
       drawText(ctx, text, center, START.textY, 14 * textScale, 'center');
       return;
     }
-    const message = messageFor(game, this.texts);
-    if (!message) return;
-    shade(ctx, viewWidth);
-    const [title, ...lines] = message;
-    // Com letras maiores, o bloco começa mais acima para não encostar no botão do fim.
-    const titleY = 250 - (textScale - 1) * 100;
-    const size = 14 * textScale;
-    // Na fonte do jogo, cada letra ocupa um quadrado do tamanho dela.
-    const maxChars = Math.floor((viewWidth - 40) / size);
-    drawText(ctx, title, center, titleY, 36 * textScale, 'center');
-    lines
-      .flatMap((line) => wrapText(line, maxChars))
-      .forEach((line, i) => {
-        const y = titleY + 24 + 36 * textScale + i * (24 + 12 * textScale);
-        drawText(ctx, line, center, y, size, 'center');
-      });
+    // Os painéis de pausa e de fim de jogo são da página. Aqui, a cena só escurece por baixo.
+    if (game.phase === 'paused' || game.canRestart) shade(ctx, viewWidth);
   }
 }
 
-/** Escurece a cena para destacar o texto. */
+/** Escurece a cena para destacar o que vem por cima. */
 function shade(ctx: CanvasRenderingContext2D, width: number): void {
   ctx.fillStyle = 'rgb(0 0 0 / 50%)';
   ctx.fillRect(0, 0, width, WORLD.height);
@@ -590,26 +573,4 @@ function shade(ctx: CanvasRenderingContext2D, width: number): void {
 
 function pad(points: number): string {
   return String(points).padStart(4, '0');
-}
-
-function messageFor(game: Game, texts: Texts): Message | undefined {
-  const isTouch = isTouchDevice();
-  switch (game.phase) {
-    case 'paused':
-      return texts.paused(isTouch);
-    case 'gameOver':
-      // Espera a animação de derrota aparecer antes de cobrir a tela.
-      if (!game.canRestart) return undefined;
-      return [
-        texts.gameOver,
-        texts.points(game.score),
-        texts.gems(game.gemCount),
-        game.isNewBest ? texts.newBest : `${texts.best}: ${game.best}`,
-        texts.tryAgain(isTouch),
-      ];
-    case 'ready':
-    case 'playing':
-    case 'resuming':
-      return undefined;
-  }
 }

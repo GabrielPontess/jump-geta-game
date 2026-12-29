@@ -6,7 +6,8 @@ test.use({ nick: 'Raposa' });
 const stage = (page: Page) => page.locator('#stage');
 
 async function press(page: Page, isMobile: boolean): Promise<void> {
-  if (isMobile) await page.locator('#game').tap();
+  // No canto, longe dos botões do fim de jogo.
+  if (isMobile) await page.locator('#game').tap({ position: { x: 20, y: 150 } });
   else await page.keyboard.press('Space');
 }
 

@@ -2,7 +2,9 @@ import { expect, type Page } from '@playwright/test';
 import { test } from './test';
 
 const stage = (page: Page) => page.locator('#stage');
-const openButton = (page: Page) => page.locator('#ranking-open');
+/** Um fica na tela de início, e o outro no fim de jogo. */
+const openButton = (page: Page) =>
+  page.locator('#ranking-open, #ranking-result').filter({ visible: true });
 const panel = (page: Page) => page.getByRole('dialog', { name: 'Ranking' });
 const nickField = (page: Page) => page.getByLabel(/Escolha um nick|Pick a nickname/);
 const rows = (page: Page) => panel(page).getByRole('listitem');
@@ -27,6 +29,14 @@ async function useSavedNick(page: Page, nick: string): Promise<void> {
     localStorage.setItem('jump-geta:nick', saved);
   }, nick);
 }
+
+test('os três primeiros têm medalha, e a posição continua escrita', async ({ page, ranking }) => {
+  ranking.others = Array.from({ length: 4 }, (_, i) => ({ nick: `n${i}`, score: 40 - i }));
+  await open(page);
+  await openButton(page).click();
+  await expect(rows(page)).toHaveText([/1.*n0/, /2.*n1/, /3.*n2/, /4.*n3/]);
+  await expect(panel(page).locator('[data-medal]')).toHaveCount(3);
+});
 
 test('sem nick, o painel abre sozinho na derrota, e a partida entra no ranking', async ({
   page,
@@ -300,6 +310,8 @@ test('quem está fora dos 100 aparece no fim da lista', async ({ page, ranking }
   await openButton(page).click();
   await expect(rows(page)).toHaveCount(101);
   await expect(rows(page).last()).toHaveText(/121.*Raposa.*10/);
+  // Sem precisar rolar a lista.
+  await expect(rows(page).last()).toBeInViewport({ ratio: 1 });
 });
 
 test('em inglês, o painel inteiro fica em inglês', async ({ page }) => {
@@ -343,9 +355,7 @@ for (const [name, width, height] of [
 
     await loseGame(page);
     await expect(openButton(page)).toHaveText('Ranking: 121º');
-    await expect(page.locator('#share')).toBeVisible();
-    const share = await box('#share');
-    expect((await box('#ranking-open')).x).toBeGreaterThanOrEqual(share.x + share.width);
+    await box('#ranking-result');
 
     await openButton(page).click();
     await expect(rows(page)).toHaveCount(101);
