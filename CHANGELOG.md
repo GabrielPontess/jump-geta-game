@@ -2,6 +2,11 @@
 
 O que mudou no Jump Geta, da versão mais nova para a mais antiga.
 
+## 1.10.0 (29/12/2026)
+
+- A tela de carregamento ganhou uma ilustração de Ceci e dicas do jogo, que se revezam enquanto você espera.
+- O link do jogo agora aparece com imagem de capa nas conversas e redes.
+
 ## 1.9.0 (29/12/2026)
 
 - Cortar agora dá pontos: 20 por caixa, pilha ou espinhos, e 50 por bicho ou inimigo. Dá para bater de propósito, mas até a katana recarregar você fica sem proteção.
