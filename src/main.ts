@@ -4,13 +4,13 @@ import { POINTS_PER_SECOND, RANKING_URL, STEP } from './config';
 import { Game, type GameEvent } from './core/game';
 import { imageAssets, type Images } from './engine/assets';
 import { GameAudio } from './engine/audio';
-import { isTouchDevice } from './engine/device';
 import {
   canGoFullscreen,
   isFullscreen,
   onScreenChange,
   toggleFullscreen,
 } from './engine/fullscreen';
+import { GuidePanel } from './engine/guide-panel';
 import { listenInput } from './engine/input';
 import { Loader } from './engine/loader';
 import { showLoading } from './engine/loading-screen';
@@ -40,12 +40,11 @@ const stage = element('stage', HTMLElement);
 const canvas = element('game', HTMLCanvasElement);
 const muteButton = element('mute', HTMLButtonElement);
 const shareButton = element('share', HTMLButtonElement);
+const guideButton = element('guide-open', HTMLButtonElement);
 const rankingButton = element('ranking-open', HTMLButtonElement);
 const fullscreenButton = element('fullscreen', HTMLButtonElement);
 const languages = element('languages', HTMLElement);
-const languageLabel = element('language-label', HTMLElement);
 const versionLink = element('version', HTMLAnchorElement);
-const help = element('help', HTMLElement);
 const status = element('status', HTMLElement);
 const loadingScreen = element('loading', HTMLElement);
 const loading = {
@@ -83,8 +82,6 @@ function showPageTexts(): void {
   document.documentElement.lang = texts.locale;
   canvas.setAttribute('aria-label', texts.canvas);
   languages.setAttribute('aria-label', texts.language);
-  languageLabel.textContent = texts.language;
-  help.textContent = texts.help(isTouchDevice());
   versionLink.textContent = `v${version}`;
   versionLink.setAttribute('aria-label', `v${version}, ${texts.changes}`);
 }
@@ -119,6 +116,17 @@ async function main(): Promise<void> {
     if (testScore === 0) saveBest(game.best);
   };
   const renderer = new Renderer(canvas, images as Images, texts);
+  const guidePanel = new GuidePanel(
+    {
+      open: guideButton,
+      dialog: element('guide', HTMLDialogElement),
+      title: element('guide-title', HTMLElement),
+      content: element('guide-content', HTMLElement),
+      close: element('guide-close', HTMLButtonElement),
+    },
+    (icon) => renderer.portrait(icon),
+    texts.guide,
+  );
   let time = 0;
 
   const showMuted = (): void => {
@@ -143,6 +151,7 @@ async function main(): Promise<void> {
     showPageTexts();
     showMuted();
     showFullscreen();
+    guidePanel.setTexts(texts.guide);
     rankingPanel.setTexts(texts.ranking);
     for (const button of languageButtons) {
       button.setAttribute('aria-pressed', String(button.dataset.language === language));
@@ -238,6 +247,7 @@ async function main(): Promise<void> {
     stage.dataset.phase = game.phase;
     languages.hidden = game.phase !== 'ready';
     versionLink.hidden = game.phase !== 'ready';
+    guideButton.hidden = game.phase !== 'ready';
     // No instante em que daria para recomeçar, para ninguém passar pelo pedido sem ver.
     const isDefeatOver = rankingButton.hidden && game.canRestart;
     rankingButton.hidden = game.phase !== 'ready' && !game.canRestart;

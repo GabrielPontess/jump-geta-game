@@ -3,7 +3,6 @@ import { test } from './test';
 import packageInfo from '../package.json' with { type: 'json' };
 
 const stage = (page: Page) => page.locator('#stage');
-const help = (page: Page) => page.locator('#help');
 const versionLink = (page: Page) => page.locator('#version');
 
 async function open(page: Page, width: number, height: number): Promise<void> {
@@ -66,7 +65,7 @@ test('em pé, o jogo não sai do lugar quando termina de carregar', async ({ pag
   expect(await boxes(page, ['#stage'])).toEqual(loading);
 });
 
-test('tudo cabe na tela em qualquer formato', async ({ page, isMobile }) => {
+test('tudo cabe na tela de início em qualquer formato', async ({ page, isMobile }) => {
   await open(page, 1280, 720);
   const sizes = [
     [1920, 950],
@@ -89,14 +88,18 @@ test('tudo cabe na tela em qualquer formato', async ({ page, isMobile }) => {
     });
     expect(overflow, size).toBe(false);
 
-    const selectors = ['#game', '#mute', '#languages', '#ranking-open', '#version'];
-    if (!isMobile || height >= width) selectors.push('#help');
+    const selectors = ['#game', '#guide-open', '#ranking-open', '#mute', '#languages', '#version'];
     if (isMobile) selectors.push('#fullscreen');
     const found = await boxes(page, selectors);
     found.forEach(({ left, top, right, bottom }, i) => {
       const inside = left >= 0 && top >= 0 && right <= width && bottom <= height;
       expect(inside, `${selectors[i]} em ${size}`).toBe(true);
     });
+    // Os dois botões do meio ficam centralizados juntos.
+    const [game, guide, ranking] = found;
+    if (!game || !guide || !ranking) throw new Error('Faltou medir um botão.');
+    const off = guide.left + ranking.right - game.left - game.right;
+    expect(Math.abs(off), `meio em ${size}`).toBeLessThanOrEqual(3);
     // O primeiro é o próprio jogo, que fica por baixo dos outros.
     found.slice(1).forEach((a, i, all) => {
       for (const b of all.slice(i + 1)) {
@@ -108,20 +111,19 @@ test('tudo cabe na tela em qualquer formato', async ({ page, isMobile }) => {
   }
 });
 
-test('a ajuda fala do que o aparelho tem', async ({ page, isMobile }) => {
-  await open(page, 400, 860);
-  if (isMobile) await expect(help(page)).toHaveText(/^Toque para pular\. Deite o aparelho/);
-  else await expect(help(page)).toHaveText(/^Espaço, seta para cima ou toque para pular/);
-});
-
-test('no computador, a ajuda some durante a partida', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'No celular deitado, não há ajuda.');
-  await open(page, 1280, 720);
-  await expect(help(page)).toBeVisible();
-  await page.keyboard.press('Space');
-  await expect(stage(page)).toHaveAttribute('data-phase', 'playing');
-  await expect(help(page)).toBeHidden();
-});
+for (const [width, height] of [
+  [320, 568],
+  [360, 640],
+  [740, 360],
+] as const) {
+  test(`tocar no meio da tela começa a partida: ${width}x${height}`, async ({ page, isMobile }) => {
+    test.skip(!isMobile, 'Só o toque é puxado para o botão mais perto.');
+    await open(page, width, height);
+    await page.locator('#game').tap();
+    await expect(stage(page)).toHaveAttribute('data-phase', 'playing');
+    await expect(page.locator('dialog[open]')).toHaveCount(0);
+  });
+}
 
 test('a versão leva ao histórico, sem começar a partida', async ({ page, context }) => {
   // O teste não depende do GitHub.

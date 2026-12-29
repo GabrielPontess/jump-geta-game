@@ -65,16 +65,15 @@ body::before {
     0 0 40px 8px rgb(0 0 0 / 60%);
 }
 
-canvas {
+#game {
   display: block;
   width: 100%;
   height: 100%;
 }
 
 .mute,
-.share,
-.ranking-open,
-.ranking button,
+.menu button,
+.panel button,
 .fullscreen,
 .loading button {
   padding: 1em;
@@ -85,51 +84,67 @@ canvas {
   cursor: pointer;
 }
 
-.mute,
-.share,
-.ranking-open {
-  position: absolute;
-}
-
 .mute {
+  position: absolute;
   top: 8px;
   right: calc(8px + max(0px, var(--safe-right) - var(--bar)));
 }
 
-/* Cada um para um lado do meio, para o texto de um não empurrar o outro. */
-.share,
-.ranking-open {
-  top: 78%;
+/* Na derrota, cada botão fica de um lado do meio, para o texto de um não empurrar o outro. O toque
+   no vão entre eles é do jogo. */
+.menu {
+  position: absolute;
+  inset: 78% 4px auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 8px;
+  pointer-events: none;
 }
 
-.share {
-  right: calc(50% + 4px);
+.menu button {
+  pointer-events: auto;
+}
+
+.menu .share {
+  grid-area: 1 / 1;
+  justify-self: end;
 }
 
 /* Com uma linha, tem a mesma altura do outro. */
-.ranking-open {
-  left: calc(50% + 4px);
-  max-width: calc(50% - 8px);
+.menu .ranking-open {
+  grid-area: 1 / 2;
+  justify-self: start;
   padding-block: 0.75em;
   line-height: 1.5;
 }
 
-/* No início, o meio é dos idiomas, e a esquerda é de Ceci. Em tela baixa, sobe para não encostar
-   na versão, que tem 2,5em a partir de 8% + 4px do fundo. */
-.stage[data-phase='ready'] .ranking-open {
-  top: min(75%, 92% - 4px - 5.5em);
+/* No início, os botões têm a mesma largura. Eles ficam longe do meio da tela: o navegador do celular
+   puxa para o botão um toque perto dele, e a partida não começaria. */
+.stage[data-phase='ready'] .menu {
+  top: 60%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.stage[data-phase='ready'] .menu button {
+  min-width: 13em;
+}
+
+/* Logo acima do chão. */
+.corner {
+  position: absolute;
   right: calc(8px + max(0px, var(--safe-right) - var(--bar)));
-  left: auto;
+  bottom: calc(8% + 4px);
+  display: flex;
+  align-items: center;
+  gap: calc(4 * var(--unit));
 }
 
 .languages {
-  position: absolute;
-  top: 74%;
-  left: 50%;
-  translate: -50%;
   display: flex;
-  align-items: center;
-  gap: calc(12 * var(--unit));
+  gap: calc(4 * var(--unit));
 }
 
 .languages button {
@@ -145,8 +160,8 @@ canvas {
 
 .languages img {
   display: block;
-  width: calc(60 * var(--unit));
-  height: calc(39 * var(--unit));
+  width: calc(40 * var(--unit));
+  height: calc(26 * var(--unit));
   image-rendering: pixelated;
 }
 
@@ -155,10 +170,6 @@ canvas {
 }
 
 .version {
-  position: absolute;
-  right: calc(8px + max(0px, var(--safe-right) - var(--bar)));
-  /* Logo acima do chão. */
-  bottom: calc(8% + 4px);
   padding: 1em;
   color: inherit;
   font-size: 0.8em;
@@ -219,7 +230,7 @@ canvas {
   min-height: 3.8em;
 }
 
-.ranking {
+.panel {
   width: min(100vw - 24px, 48em);
   max-height: calc(100dvh - 24px);
   margin: auto;
@@ -229,21 +240,110 @@ canvas {
   background: #1d1a2e;
   color: inherit;
   line-height: 1.8;
+  scrollbar-color: var(--border) transparent;
 }
 
-.ranking[open] {
+.panel[open] {
   display: flex;
   flex-direction: column;
   gap: 1.2em;
 }
 
-.ranking::backdrop {
+.panel::backdrop {
   background: rgb(0 0 0 / 60%);
 }
 
-.ranking h2 {
+.panel h2 {
   font-size: 1.6em;
   font-weight: 400;
+}
+
+.panel button {
+  background: #3a3560;
+}
+
+.panel button:disabled {
+  opacity: 0.55;
+}
+
+.panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.8em;
+}
+
+.guide {
+  /* Quantos pixels da tela cada pixel da arte ocupa. Só número inteiro, para não deformar. */
+  --zoom: 1px;
+}
+
+@supports (width: round(1px, 1px)) {
+  .guide {
+    --zoom: max(1px, round(1.25 * var(--unit), 1px));
+  }
+}
+
+.guide-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-bottom: 0.4em;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.guide-content section + section {
+  margin-top: 2em;
+}
+
+.guide-content h3 {
+  padding-bottom: 0.4em;
+  border-bottom: 3px solid var(--border);
+  font-size: 1.2em;
+  font-weight: 400;
+}
+
+.guide-content section > p {
+  margin-top: 0.8em;
+}
+
+.guide-content ul {
+  list-style: none;
+}
+
+.guide-content li {
+  display: flex;
+  align-items: center;
+  gap: 1.2em;
+  margin-top: 1.2em;
+}
+
+/* Mesma largura para todos, a do lobisomem, para os textos começarem alinhados. */
+.guide-picture {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: calc(68 * var(--zoom));
+}
+
+.guide-picture canvas {
+  width: calc(var(--width) * var(--zoom));
+  image-rendering: pixelated;
+}
+
+.guide-content strong,
+.guide-content em {
+  display: block;
+  font-style: normal;
+  font-weight: 400;
+}
+
+.guide-content em {
+  color: #ffd54a;
+}
+
+.guide-content li p {
+  color: #cfc8ea;
 }
 
 /* Guarda o lugar do aviso, para a lista não pular quando ele aparece. */
@@ -252,8 +352,7 @@ canvas {
   color: #ffd54a;
 }
 
-.ranking form,
-.ranking-actions {
+.ranking form {
   display: flex;
   flex-wrap: wrap;
   gap: 0.8em;
@@ -273,14 +372,6 @@ canvas {
   font: inherit;
   /* Com letra menor que isso, o iPhone aproxima a página ao tocar no campo. */
   font-size: max(16px, 1em);
-}
-
-.ranking button {
-  background: #3a3560;
-}
-
-.ranking button:disabled {
-  opacity: 0.55;
 }
 
 .ranking ol {
@@ -307,31 +398,19 @@ canvas {
   margin-top: 0.8em;
 }
 
-.ranking-actions {
-  justify-content: flex-end;
-}
-
 /* Nenhum estilo pode vencer o atributo. */
 [hidden] {
   display: none !important;
 }
 
 .mute:focus-visible,
-.share:focus-visible,
-.ranking-open:focus-visible,
-.ranking :focus-visible,
+.menu button:focus-visible,
+.panel :focus-visible,
 .fullscreen:focus-visible,
 .languages button:focus-visible,
 .version:focus-visible,
 .loading button:focus-visible {
   outline: 3px solid var(--selected);
-}
-
-.help {
-  line-height: 1.8;
-  text-align: center;
-  text-wrap: balance;
-  text-shadow: 2px 2px #1d1a2e;
 }
 
 .visually-hidden {
@@ -366,34 +445,17 @@ canvas {
   .stage {
     margin-top: calc((100dvh - var(--height)) / 2 - 4em);
   }
-
-  .help {
-    padding: 0 16px;
-  }
 }
 
-/* Celular em pé: o jogo fica pequeno, e a palavra ao lado cairia em cima de Ceci. */
+/* Celular em pé: o jogo fica pequeno. O canto desce para o chão, e cada botão do meio fica do
+   tamanho do texto dele, para caberem três em uma linha. */
 @media (max-width: 500px) {
-  .languages {
-    top: 78%;
+  .corner {
+    bottom: 4px;
   }
 
-  /* Desce para o chão e dá lugar ao ranking. */
-  .version {
-    bottom: 0;
-  }
-
-  .stage[data-phase='ready'] .ranking-open {
-    top: 75%;
-  }
-
-  .languages span {
-    display: none;
-  }
-
-  .languages img {
-    width: 40px;
-    height: 26px;
+  .stage[data-phase='ready'] .menu button {
+    min-width: 0;
   }
 }
 
@@ -402,21 +464,6 @@ canvas {
   :root {
     --safe-left: env(safe-area-inset-left, 0px);
     --safe-right: env(safe-area-inset-right, 0px);
-  }
-
-  /* Em cima do chão, que tem 8% da altura do jogo. */
-  .help {
-    position: fixed;
-    bottom: calc((100dvh - var(--height)) / 2);
-    height: calc(var(--height) * 0.08);
-    display: grid;
-    place-content: center;
-    padding: 0 16px;
-  }
-
-  .stage[data-phase='playing'] ~ .help,
-  .stage[data-phase='resuming'] ~ .help {
-    visibility: hidden;
   }
 
   .fullscreen {
@@ -434,11 +481,5 @@ canvas {
 
   .stage {
     box-shadow: none;
-  }
-}
-
-@media (pointer: coarse) and (orientation: landscape) {
-  .help {
-    display: none;
   }
 }
