@@ -2,6 +2,13 @@
 
 O que mudou no Jump Geta, da versão mais nova para a mais antiga.
 
+## 2.1.0 (29/12/2026)
+
+- Dá para instalar o jogo no celular e no computador. O ícone de instalar fica no canto da tela de início e, no iPhone, mostra o passo a passo.
+- Depois da primeira visita, o jogo abre sem internet, com a trilha. Só o ranking precisa de conexão.
+- Quando sai uma versão nova, aparece o botão "Atualizar", na tela de início e no fim de jogo.
+- O jogo tem um ícone novo, com Ceci, a katana e a gema.
+
 ## 2.0.0 (29/12/2026)
 
 - Visual novo: os painéis viraram um torii, e os botões, as medalhas do ranking e as plaquinhas são em pixel art.
