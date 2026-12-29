@@ -31,6 +31,8 @@ O `core` não conhece o navegador. Ele recebe comandos e tempo, e devolve evento
 - **Teste de marco.** No computador de quem desenvolve, `?pontos=2500` começa a partida com esses pontos. Ela não vale recorde nem ranking, e o atalho não existe no jogo publicado.
 - **Gemas são opcionais.** Cada segundo vale 10 pontos, a gema roxa vale 5 e a dourada, 25. Todo obstáculo com gema passa com o pulo simples. Os testes conferem que a dourada exige o duplo e que dá para buscá-la e continuar vivo.
 - **Katana automática.** Carregada, ela transforma a batida em corte. Recarrega em 10 s e só gasta em colisão de verdade. Os testes de sobrevivência exigem zero cortes, para a katana não esconder um obstáculo impossível.
+- **Cortar dá pontos.** Caixa, pilhas e espinhos valem 20, e bichos e inimigos, 50. Bater de propósito troca 10 s de proteção por pontos, sem precisar de outro comando.
+- **Pontos que sobem.** Todo ganho de corte ou gema passa por um lugar só, que soma ao placar e mostra o valor na tela. Se houver outro valor perto, o novo nasce abaixo: o trio de gemas vem em 0,24 s.
 - **Parada no corte.** O mundo para por 0,06 s, mas o pulo apertado nesse instante vale.
 - **Duas corridas.** Ceci troca de estilo sempre que volta a correr depois de um pulo ou de um corte.
 - **Uma fala por vez.** Ceci não interrompe a si mesma, só o início e a derrota cortam a fala anterior. Os sons de pulo dão lugar a qualquer fala. A mesma fala não sai duas vezes seguidas no mesmo evento.

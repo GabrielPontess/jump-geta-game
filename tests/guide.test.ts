@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GEMS, KATANA, OBSTACLES, POINTS_PER_SECOND } from '../src/config';
+import { CUT_POINTS, GEMS, KATANA, OBSTACLES, POINTS_PER_SECOND } from '../src/config';
 import { TEXTS, type GuideIcon, type GuideRow, type Language } from '../src/texts';
 
 const LANGUAGES: Language[] = ['pt', 'en'];
@@ -34,6 +34,17 @@ describe.each(LANGUAGES)('como jogar (%s)', (language) => {
       if (unlockAt > 0) expect(text).toContain(`${unlockAt} s`);
       if (unlockScore > 0) expect(text).toContain(`${unlockScore} `);
     }
+  });
+
+  it('diz quanto vale cortar, e que o corte deixa sem proteção', () => {
+    const cuts = rows(language).filter(({ name }) => /^(Cortar|Cutting) /.test(name));
+    expect(cuts.map(({ action }) => action?.match(/\d+/)?.[0])).toEqual([
+      String(CUT_POINTS.obstacle),
+      String(CUT_POINTS.enemy),
+    ]);
+    const { text } = row(language, 'katana');
+    expect(text).not.toMatch(/não dá pontos|gives no points/);
+    expect(text).toMatch(/sem proteção|no protection/);
   });
 
   it('só manda ficar no chão na águia e no Samurai da Lua, e o pulo duplo na pilha de 3', () => {

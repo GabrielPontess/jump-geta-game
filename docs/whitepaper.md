@@ -2,7 +2,7 @@
 
 Um jogo de corrida com uma katana que protege. Ceci corre sem parar, a pessoa só pula, e a katana corta sozinha a batida que encerraria a partida. Depois, ela precisa recarregar.
 
-**Situação:** a katana automática funciona no jogo. Pontos por corte e obstáculos próprios ainda são ideias.
+**Situação:** a katana automática funciona no jogo, e cada corte dá pontos.
 
 ## Por que fazer
 
@@ -31,7 +31,7 @@ O único comando é pular: espaço, seta para cima, clique ou toque. De novo no 
 - Corta qualquer obstáculo inteiro, no chão ou no ar. Cada caso tem a sua animação.
 - Leva 10 s para recarregar, o tempo de uns 6 obstáculos passarem. Nesse tempo, bater encerra a partida.
 - O pulo continua valendo durante o golpe.
-- Cortar não dá pontos: já salva a partida.
+- Cortar dá pontos: 20 por obstáculo parado e 50 por bicho ou inimigo. Quem bate de propósito fica 10 s sem proteção.
 
 ### Impacto
 
@@ -100,11 +100,10 @@ Depois de umas dez partidas, três respostas precisam ser "sim":
 ## Em aberto
 
 - História e tema.
-- Se o corte deve valer pontos.
 - Quem faz a arte e a trilha, e com qual licença.
 
 ## Precisa de prova
 
 - Se o corte automático diverte e fica claro em alta velocidade.
-- Se os valores iniciais fazem sentido.
+- Se os valores iniciais fazem sentido, e se 20 e 50 pontos bastam para alguém arriscar o corte.
 - Se já existe jogo parecido. Não houve pesquisa de mercado.

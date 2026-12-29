@@ -1,4 +1,14 @@
-import { ART_SCALE, DIFFICULTY, GAME_URL, KATANA, OBSTACLES, PLAYER, STEP, WORLD } from '../config';
+import {
+  ART_SCALE,
+  DIFFICULTY,
+  GAIN,
+  GAME_URL,
+  KATANA,
+  OBSTACLES,
+  PLAYER,
+  STEP,
+  WORLD,
+} from '../config';
 import type { Game } from '../core/game';
 import { obstacleAltitude, SPAWN_X, type Obstacle } from '../core/obstacles';
 import type { GemKind } from '../core/gems';
@@ -181,7 +191,8 @@ export class Renderer {
    * passo da simulação, este quadro acontece.
    */
   draw(game: Game, time: number, lag: number): void {
-    this.drawScene(game, time, game.phase === 'playing' && !game.isFrozen ? lag : 0);
+    const sceneLag = game.phase === 'playing' && !game.isFrozen ? lag : 0;
+    this.drawScene(game, time, sceneLag);
     // Os ícones fazem parte da cena para ter os pixels do mesmo tamanho.
     if (game.phase !== 'ready') this.drawCharge(game, time);
     if (game.gemCount > 0) {
@@ -193,6 +204,7 @@ export class Renderer {
       );
     }
     this.ctx.drawImage(this.scene.canvas, 0, 0, this.viewWidth, WORLD.height);
+    this.drawGains(game, sceneLag);
     this.drawScore(game);
     this.drawMessage(game);
   }
@@ -510,6 +522,15 @@ export class Renderer {
     if (game.gemCount > 0) {
       const middle = gemsTop + 13 + 6 * textScale;
       drawText(ctx, String(game.gemCount), this.hudLeft + 38, middle, 12 * textScale, 'left');
+    }
+  }
+
+  /** Os pontos de cada corte e gema, subindo de onde foram ganhos. */
+  private drawGains(game: Game, lag: number): void {
+    const ground = WORLD.height - WORLD.groundHeight;
+    for (const { points, x, altitude, elapsed } of game.gains) {
+      const y = ground - altitude + GAIN.rise * Math.min(lag, elapsed);
+      drawText(this.ctx, `+${points}`, x, y, 16 * this.textScale, 'center');
     }
   }
 

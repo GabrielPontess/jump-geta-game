@@ -1,6 +1,7 @@
-import { GEMS, KATANA, POINTS_PER_SECOND, RESTART_DELAY, RESUME_DELAY } from '../config';
+import { GEMS, KATANA, OBSTACLES, POINTS_PER_SECOND, RESTART_DELAY, RESUME_DELAY } from '../config';
 import { overlaps } from './collision';
 import { speedAt } from './difficulty';
+import { addGain, ageGains, type Gain } from './gains';
 import { GemField, type Gem } from './gems';
 import { obstacleHitbox, ObstacleField, type Obstacle, type Random } from './obstacles';
 import { Player } from './player';
@@ -53,13 +54,16 @@ export class Game {
   /** Gemas recolhidas na partida. */
   gemCount = 0;
   slash: Slash | null = null;
+  /** Pontos de cortes e gemas que ainda sobem na tela. */
+  gains: readonly Gain[] = [];
 
   private readonly random: Random;
   private readonly headStart: number;
   private field: ObstacleField;
   private gemField: GemField;
   private elapsed = 0;
-  private gemPoints = 0;
+  /** Pontos de cortes e gemas na partida. */
+  private extraPoints = 0;
   private freezeLeft = 0;
   private rechargeLeft = 0;
 
@@ -72,7 +76,7 @@ export class Game {
   }
 
   get score(): number {
-    return Math.floor(this.elapsed * POINTS_PER_SECOND) + this.gemPoints;
+    return Math.floor(this.elapsed * POINTS_PER_SECOND) + this.extraPoints;
   }
 
   get speed(): number {
@@ -130,6 +134,7 @@ export class Game {
   update(dt: number): GameEvent[] {
     if (this.phase === 'gameOver') {
       this.sinceGameOver += dt;
+      this.gains = ageGains(this.gains, dt);
       this.player.update(dt);
       return [];
     }
@@ -156,9 +161,10 @@ export class Game {
     this.field = new ObstacleField(this.random, this.headStart);
     this.gemField = new GemField(this.random);
     this.elapsed = this.headStart;
-    this.gemPoints = 0;
+    this.extraPoints = 0;
     this.gemCount = 0;
     this.slash = null;
+    this.gains = [];
     this.freezeLeft = 0;
     this.rechargeLeft = 0;
     this.sinceGameOver = 0;
@@ -173,6 +179,7 @@ export class Game {
     }
     const events: GameEvent[] = [];
     if (this.slash) this.slash.elapsed += dt;
+    this.gains = ageGains(this.gains, dt);
     if (this.recharge(dt)) events.push('charged');
     this.elapsed += dt;
     this.distance += this.speed * dt;
@@ -218,12 +225,23 @@ export class Game {
     this.slash = { obstacles, distance: this.distance, elapsed: 0 };
     this.freezeLeft = KATANA.freeze;
     this.rechargeLeft = KATANA.recharge;
+    for (const obstacle of obstacles) {
+      const { cutPoints } = OBSTACLES[obstacle.kind];
+      const { x, y, width, height } = obstacleHitbox(obstacle);
+      if (cutPoints > 0) this.earn(cutPoints, x + width / 2, y + height);
+    }
+  }
+
+  /** Soma ao placar e mostra o valor a partir deste ponto. */
+  private earn(points: number, x: number, altitude: number): void {
+    this.extraPoints += points;
+    this.gains = addGain(this.gains, { points, x, altitude });
   }
 
   private collectGems(): GameEvent[] {
-    return this.gemField.collect(this.player.hitbox).map(({ kind }) => {
+    return this.gemField.collect(this.player.hitbox).map(({ kind, x, altitude }) => {
       this.gemCount++;
-      this.gemPoints += GEMS.kinds[kind].points;
+      this.earn(GEMS.kinds[kind].points, x + GEMS.width / 2, altitude + GEMS.height);
       return kind === 'gold' ? 'goldCollected' : 'gemCollected';
     });
   }

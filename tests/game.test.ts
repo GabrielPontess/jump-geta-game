@@ -1,15 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CUT_POINTS,
+  GAIN,
   GEMS,
   JUMP_BUFFER,
   KATANA,
   OBSTACLES,
+  PLAYER,
   POINTS_PER_SECOND,
   RESTART_DELAY,
   RESUME_DELAY,
   STEP,
 } from '../src/config';
 import { Game, type GameEvent } from '../src/core/game';
+import { obstacleAltitude, type ObstacleKind } from '../src/core/obstacles';
 import { autoplay, seeded } from './helpers';
 
 function run(game: Game, seconds: number): GameEvent[] {
@@ -346,5 +350,96 @@ describe('Katana', () => {
     game.press();
     expect(game.charge).toBe(1);
     expect(game.slash).toBeNull();
+  });
+});
+
+describe('Pontos do corte', () => {
+  const KINDS = Object.keys(OBSTACLES) as ObstacleKind[];
+  const STILL: readonly ObstacleKind[] = ['crate', 'spikes', 'stack2', 'stack3'];
+
+  /** Partida que acaba de começar, com Ceci em cima destes obstáculos. */
+  function touching(...kinds: ObstacleKind[]): Game {
+    const game = new Game({ random: () => 0 });
+    game.press();
+    const body = PLAYER.x + PLAYER.hitbox.offsetX;
+    const obstacles = kinds.map((kind) => ({ kind, x: body - OBSTACLES[kind].hitbox.offsetX }));
+    game['field'].items = obstacles;
+    game.player.altitude = Math.max(...obstacles.map(obstacleAltitude));
+    game.player.onGround = game.player.altitude === 0;
+    return game;
+  }
+
+  it.each(KINDS.filter((kind) => kind !== 'arrow'))('%s soma o valor dele', (kind) => {
+    const game = touching(kind);
+    const points = STILL.includes(kind) ? CUT_POINTS.obstacle : CUT_POINTS.enemy;
+    expect(game.update(STEP)).toContain('slashed');
+    expect(game.score).toBe(points);
+    expect(game.gains.map((gain) => gain.points)).toEqual([points]);
+  });
+
+  it('inimigo vale mais que obstáculo parado', () => {
+    expect(CUT_POINTS).toEqual({ obstacle: 20, enemy: 50 });
+  });
+
+  it('a flecha e a arqueira contam como um inimigo só', () => {
+    const game = new Game({ random: () => 0 });
+    game.press();
+    game['field'].items = [
+      { kind: 'archer', x: 400 },
+      { kind: 'arrow', x: 130 },
+    ];
+    expect(game.update(STEP)).toContain('slashed');
+    expect(game.score).toBe(CUT_POINTS.enemy);
+    expect(game.gains).toHaveLength(1);
+  });
+
+  it('a batida sem carga não soma', () => {
+    const game = lost();
+    // A katana cortou a primeira caixa, e a segunda encerrou a partida.
+    const fromTime = Math.floor(game['elapsed'] * POINTS_PER_SECOND);
+    expect(game.score).toBe(fromTime + CUT_POINTS.obstacle);
+  });
+
+  it('o corte também pode bater o recorde', () => {
+    // O tempo sozinho não chega a 40 pontos antes da primeira caixa.
+    const game = new Game({ best: 40, random: () => 0 });
+    game.press();
+    const events: GameEvent[] = [];
+    while (!events.includes('slashed')) events.push(...game.update(STEP));
+    expect(events).toEqual(['slashed', 'recordBeaten']);
+    expect(game.best).toBe(game.score);
+  });
+
+  it('as gemas também mostram quanto valem', () => {
+    const game = new Game({ random: seeded(1) });
+    game.press();
+    const shown = new Set<number>();
+    let collected = 0;
+    while (shown.size < 2 && game['elapsed'] < 60) {
+      const events = autoplay(game, STEP, true);
+      collected += events.filter((e) => e === 'gemCollected' || e === 'goldCollected').length;
+      for (const { points } of game.gains) shown.add(points);
+    }
+    expect(collected).toBeGreaterThan(1);
+    expect([...shown].sort((a, b) => a - b)).toEqual([
+      GEMS.kinds.common.points,
+      GEMS.kinds.gold.points,
+    ]);
+  });
+
+  it('o valor some depois da derrota e não passa para a partida seguinte', () => {
+    const game = touching('crate');
+    game.update(STEP);
+    game['field'].items = [{ kind: 'crate', x: PLAYER.x }];
+    while (game.phase === 'playing') game.update(STEP);
+    expect(game.gains).toHaveLength(1);
+    run(game, GAIN.duration);
+    expect(game.gains).toEqual([]);
+
+    const next = touching('crate');
+    next.update(STEP);
+    next['start']();
+    expect(next.gains).toEqual([]);
+    expect(next.score).toBe(0);
   });
 });
