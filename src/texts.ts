@@ -50,6 +50,13 @@ export interface Texts {
   readonly playAgain: string;
   readonly sound: { readonly on: string; readonly off: string };
   readonly fullscreen: { readonly enter: string; readonly exit: string };
+  readonly install: {
+    readonly title: string;
+    readonly steps: string;
+    readonly warning: string;
+    readonly close: string;
+  };
+  readonly update: { readonly button: string; readonly available: string };
   readonly share: {
     readonly button: string;
     readonly saved: string;
@@ -118,6 +125,13 @@ const pt: Texts = {
   playAgain: 'Jogar de novo',
   sound: { on: 'Som: ligado', off: 'Som: desligado' },
   fullscreen: { enter: 'Tela cheia', exit: 'Sair da tela cheia' },
+  install: {
+    title: 'Instalar',
+    steps: 'No menu Compartilhar do navegador, toque em "Adicionar à Tela de Início".',
+    warning: 'O app começa do zero: seu nick e seu recorde ficam neste navegador.',
+    close: 'Fechar',
+  },
+  update: { button: 'Atualizar', available: 'Versão nova disponível.' },
   share: {
     button: 'Compartilhar',
     saved: 'Imagem salva',
@@ -355,6 +369,13 @@ const en: Texts = {
   playAgain: 'Play again',
   sound: { on: 'Sound: on', off: 'Sound: off' },
   fullscreen: { enter: 'Full screen', exit: 'Exit full screen' },
+  install: {
+    title: 'Install',
+    steps: 'In the browser Share menu, tap "Add to Home Screen".',
+    warning: 'The app starts fresh: your nickname and best score stay in this browser.',
+    close: 'Close',
+  },
+  update: { button: 'Update', available: 'New version available.' },
   share: {
     button: 'Share',
     saved: 'Image saved',

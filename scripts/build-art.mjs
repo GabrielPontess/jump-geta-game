@@ -1,4 +1,4 @@
-// Prepara as ilustrações: a da tela de carregamento e a capa da prévia do link.
+// Prepara as ilustrações: a da tela de carregamento, a capa da prévia do link e os ícones.
 import { Buffer } from 'node:buffer';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -53,3 +53,35 @@ await sharp(background)
   .composite([{ input: center, left, top: 0 }])
   .jpeg({ quality: 85, mozjpeg: true })
   .toFile(output('cover.jpg'));
+
+// Ícone da aba. Nesse tamanho a cena inteira vira um borrão, então fica só o rosto.
+await sharp(source('icone'))
+  .extract({ left: 300, top: 85, width: 520, height: 520 })
+  .resize(96, 96)
+  .png({ palette: true })
+  .toFile(output('icon.png'));
+
+// Ícones do app instalado. O arredondado do iPhone e do computador só pega o canto da cena.
+for (const [name, size] of [
+  ['icon-192', 192],
+  ['icon-512', 512],
+  ['icon-apple', 180],
+]) {
+  await sharp(source('icone'))
+    .resize(size, size)
+    .png({ palette: true })
+    .toFile(output(`${name}.png`));
+}
+
+// O Android recorta em círculo ou gota. A cena encolhe, para a gema e a katana ficarem inteiras, e a
+// borda é ela mesma espelhada.
+const ICON = 512;
+const MARGIN = 36;
+const scene = await sharp(source('icone'))
+  .resize(ICON - 2 * MARGIN)
+  .png()
+  .toBuffer();
+await sharp(scene)
+  .extend({ top: MARGIN, bottom: MARGIN, left: MARGIN, right: MARGIN, extendWith: 'mirror' })
+  .png({ palette: true })
+  .toFile(output('icon-maskable.png'));

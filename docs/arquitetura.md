@@ -5,7 +5,7 @@
 ```
 src/
   core/     regras: pulo, katana, obstáculos, gemas, colisão, dificuldade e placar
-  engine/   navegador: loop, comandos, áudio, imagens, carregamento, compartilhamento, armazenamento e ranking
+  engine/   navegador: loop, comandos, áudio, imagens, carregamento, compartilhamento, armazenamento, instalação e ranking
   render/   desenho no canvas
   config.ts todos os números do jogo
   texts.ts  todos os textos da tela, em português e inglês
@@ -55,6 +55,12 @@ O `core` não conhece o navegador. Ele recebe comandos e tempo, e devolve evento
 - **Prévia do link com endereço completo.** Quem monta a prévia não entende endereço relativo, então o do jogo se repete no `index.html`. Um teste confere se ele é o mesmo do `config.ts` e se a capa existe.
 - **Tela de início só com o essencial.** Como começar, "Como jogar", ranking, som, idioma e versão. As regras ficam no painel "Como jogar", para quem quiser ler.
 - **"Como jogar" com os números do jogo.** Os textos leem o `config.ts`, e um teste confere se todo obstáculo tem explicação nos dois idiomas. Os desenhos saem das mesmas folhas de sprites da partida.
+- **Instalável, com `vite-plugin-pwa`.** O plugin gera o manifesto e a lista do que fica guardado no aparelho. Depois da primeira visita, o jogo inteiro abre sem internet.
+- **Guardar vem depois de carregar.** Assim, a trilha e as falas saem do cache do navegador e não baixam duas vezes. Isso só vale para arquivo que muda de nome com o conteúdo, e por isso a trilha fica em `src/music`. O jogo a guarda mesmo de quem está com o som desligado.
+- **Um ícone para cada lugar.** Todos saem de `assets-source/arte/icone.jpg`. A aba mostra só o rosto, porque a cena inteira não se lê em 16 px. O do Android tem folga em volta, para o recorte redondo não cortar a gema nem a katana.
+- **Versão nova só com um toque.** Recarregar no meio da partida perderia os pontos. O botão aparece no início e no fim de jogo, e espera a partida chegar ao ranking. Quem não toca recebe a versão ao fechar o jogo.
+- **Versões convivem por alguns dias.** Quem não atualizou ainda joga com os pontos antigos. Se eles passarem a valer mais, a API sai antes do jogo. Se passarem a valer menos, ela precisa saber a versão do jogo, o que ainda não existe.
+- **No iPhone, o app começa do zero.** Ele não divide dados com o Safari, então o nick e o recorde ficam no navegador. As instruções de instalar avisam.
 - **Ranking em uma API à parte.** Ela fica em um repositório privado e confere cada resultado antes de guardar. O jogo não espera por ela: fora do ar, a partida segue, e o botão avisa o que houve com os pontos.
 - **Nick sem cadastro.** O navegador guarda uma chave que prova de quem é o nick. Quem limpa os dados do site ou troca de aparelho escolhe outro.
 - **Nick pedido na derrota.** O painel abre sozinho para quem não tem nick, no instante em que daria para recomeçar. Antes disso, quem aperta o espaço rápido passaria pelo pedido sem ver. Fechar libera a próxima partida, e a derrota seguinte pede de novo. No celular, o teclado espera o toque no campo, para não cobrir o painel.
@@ -71,12 +77,12 @@ O `core` não conhece o navegador. Ele recebe comandos e tempo, e devolve evento
 | `npm run build`     | Gera a versão final em `dist/`                    |
 | `npm run sprites`   | Refaz os spritesheets a partir de `assets-source` |
 | `npm run flags`     | Redesenha as bandeiras da escolha de idioma       |
-| `npm run art`       | Refaz a arte do carregamento e a capa do link     |
+| `npm run art`       | Refaz a arte do carregamento, a capa e os ícones  |
 | `npm run voices`    | Gera com a ElevenLabs as falas que faltam         |
 
 As falas ficam em `src/voices/pt` e `src/voices/en`. A pessoa escolhe o idioma da voz e da tela nas bandeiras do início, e o padrão é português. O jogo baixa as falas dos dois, então a troca vale na hora. Os textos das falas ficam em `scripts/build-voices.mjs`. Para refazer uma, `npm run voices -- pt/slashed-2`. O script lê `ELEVENLABS_API_KEY` do `.env`, que não vai para o repositório nem para o jogo.
 
-Para os testes de navegador, rode antes `npx playwright install chromium`. Eles usam uma API do ranking de mentira.
+Para os testes de navegador, rode antes `npx playwright install chromium`. Eles usam uma API do ranking de mentira e rodam sem o service worker, que responderia no lugar da rede. Só `e2e/pwa.spec.ts` o liga.
 
 Em desenvolvimento, o jogo procura a API do ranking em `http://localhost:8787`. Sem ela, só o ranking fica fora do ar.
 

@@ -1,4 +1,5 @@
-import { assetUrl } from './assets';
+// O nome publicado muda com o conteúdo, então o app instalado não baixa a trilha duas vezes.
+import MUSIC_URL from '../music/soundtrack.mp3';
 import type { Language } from '../texts';
 import { playJingle } from './jingle';
 import type { Asset } from './loader';
@@ -33,11 +34,16 @@ const DEFEAT_WAIT = { min: 0.6, max: 1.4 } as const;
 /** Silêncio no fim das falas, em segundos. */
 const VOICE_TAIL = 0.25;
 
-const MUSIC_URL = assetUrl('audio/soundtrack.mp3');
 /** Tamanhos aproximados, em bytes, para a barra de carregamento. */
 const MUSIC_SIZE = 4_150_000;
 const SOUND_SIZE = 13_000;
 const DECODE_RATE = 44_100;
+
+/** Se o jogo abriu do que está guardado no aparelho. Navegador antigo pode não ter o recurso. */
+function isStored(): boolean {
+  const { serviceWorker } = navigator as Partial<Navigator>;
+  return Boolean(serviceWorker?.controller);
+}
 
 /**
  * Efeitos usam Web Audio, que toca sem atraso e pode sobrepor sons.
@@ -68,7 +74,11 @@ export class GameAudio {
     this.music.volume = 0.25;
   }
 
-  /** O que baixar antes da partida. Com o som desligado, a trilha fica para quando religar. */
+  /**
+   * O que baixar antes da partida. Com o som desligado, a trilha fica para quando religar, a não
+   * ser que já esteja no aparelho. Nesse caso, ela vem inteira para a memória: o service worker
+   * não entrega áudio em partes, e sem isso o Safari não toca.
+   */
   assets(): Asset[] {
     const sound = (url: string, use: (buffer: AudioBuffer) => void): Asset => ({
       group: 'sounds',
@@ -86,7 +96,7 @@ export class GameAudio {
     const streamMusic = (): void => {
       this.useMusic(MUSIC_URL);
     };
-    if (this.muted) {
+    if (this.muted && !isStored()) {
       streamMusic();
       return voices;
     }

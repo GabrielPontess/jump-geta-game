@@ -33,6 +33,8 @@ export class RankingPanel {
   private isChangingNick = false;
   /** O fim de jogo já apareceu. Antes disso, o painel não abre por cima da queda. */
   private isOver = false;
+  /** A partida terminou, e a API ainda não respondeu. */
+  private isFinishing = false;
   /** Muda a cada partida, para a resposta de uma antiga não aparecer na atual. */
   private match = 0;
   /** Muda a cada vez que o painel abre, para ele não mostrar a recusa de um nick antigo. */
@@ -81,6 +83,11 @@ export class RankingPanel {
     this.render();
   }
 
+  /** Se recarregar a página agora perderia pontos. */
+  get isWaiting(): boolean {
+    return this.isFinishing || this.ranking.isWaiting;
+  }
+
   startMatch(): void {
     this.match++;
     this.isOver = false;
@@ -93,7 +100,9 @@ export class RankingPanel {
   async finishMatch(score: number): Promise<void> {
     const match = this.match;
     this.score = score;
+    this.isFinishing = true;
     const result = await this.ranking.finishMatch(score);
+    this.isFinishing = false;
     if (match !== this.match) return;
     this.result = result;
     this.render();

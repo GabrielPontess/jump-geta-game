@@ -1,6 +1,6 @@
 import type { Asset } from './loader';
 
-export function assetUrl(path: string): string {
+function assetUrl(path: string): string {
   return `${import.meta.env.BASE_URL}assets/${path}`;
 }
 
