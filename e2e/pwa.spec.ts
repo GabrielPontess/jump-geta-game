@@ -119,7 +119,11 @@ async function expectUpdateApart(page: Page): Promise<void> {
     });
     expect(problems, `${width}x${height}`).toEqual([]);
   }
-  if (original) await page.setViewportSize(original);
+  if (original) {
+    await page.setViewportSize(original);
+    // Girar a tela pausa a partida, e o aviso só chega no quadro seguinte.
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)));
+  }
 }
 
 /** O que o Chrome avisa quando a página pode ser instalada. */
