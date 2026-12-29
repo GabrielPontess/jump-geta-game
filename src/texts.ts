@@ -1,4 +1,4 @@
-import { GEMS, KATANA, OBSTACLES, POINTS_PER_SECOND } from './config';
+import { CUT_POINTS, GEMS, KATANA, OBSTACLES, POINTS_PER_SECOND } from './config';
 import type { GemKind } from './core/gems';
 import type { ObstacleKind } from './core/obstacles';
 import type { Step } from './engine/loader';
@@ -149,7 +149,7 @@ const pt: Texts = {
             icon: 'katana',
             name: 'Corte automático',
             action: `Recarrega em ${KATANA.recharge} s`,
-            text: 'Carregada, ela corta sozinha a batida que encerraria a partida. O corte não dá pontos. A carga aparece embaixo do recorde.',
+            text: 'Carregada, ela corta sozinha a batida que encerraria a partida. Dá para bater de propósito e ganhar pontos, mas até recarregar você fica sem proteção. A carga aparece embaixo do recorde.',
           },
         ],
       },
@@ -168,6 +168,16 @@ const pt: Texts = {
             name: 'Gema dourada',
             action: `${GEMS.kinds.gold.points} pontos`,
             text: 'Só o pulo duplo alcança.',
+          },
+          {
+            name: 'Cortar um obstáculo',
+            action: `${CUT_POINTS.obstacle} pontos`,
+            text: 'Caixa, pilhas e espinhos.',
+          },
+          {
+            name: 'Cortar um bicho ou inimigo',
+            action: `${CUT_POINTS.enemy} pontos`,
+            text: 'Gambá, águia e todos os da lista de inimigos.',
           },
         ],
       },
@@ -359,7 +369,7 @@ const en: Texts = {
             icon: 'katana',
             name: 'Automatic cut',
             action: `Recharges in ${KATANA.recharge} s`,
-            text: 'When charged, it cuts by itself the hit that would end the run. The cut gives no points. The charge shows below your best score.',
+            text: 'When charged, it cuts by itself the hit that would end the run. You can hit things on purpose to score, but you have no protection until it recharges. The charge shows below your best score.',
           },
         ],
       },
@@ -378,6 +388,16 @@ const en: Texts = {
             name: 'Golden gem',
             action: `${GEMS.kinds.gold.points} points`,
             text: 'Only a double jump reaches it.',
+          },
+          {
+            name: 'Cutting an obstacle',
+            action: `${CUT_POINTS.obstacle} points`,
+            text: 'Crates, stacks and spikes.',
+          },
+          {
+            name: 'Cutting an animal or enemy',
+            action: `${CUT_POINTS.enemy} points`,
+            text: 'Opossum, eagle and everyone on the enemy list.',
           },
         ],
       },

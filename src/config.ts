@@ -42,11 +42,16 @@ export const PLAYER = {
 /** Um pulo apertado até este tempo antes de pousar sai assim que Ceci toca o chão. */
 export const JUMP_BUFFER = 0.1;
 
+/** Pontos por corte. Inimigo vale mais que obstáculo parado. */
+export const CUT_POINTS = { obstacle: 20, enemy: 50 } as const;
+
 /**
  * - `altitude`: altura da base do desenho em relação ao chão.
  * - `ownSpeed`: velocidade do obstáculo em direção ao jogador, somada à do chão.
  * - `unlockAt`: segundo da partida em que o obstáculo passa a ser sorteado.
  * - `unlockScore`: marco de pontos que libera o obstáculo. Ao ser atingido, ele é o próximo sorteado.
+ * - `cutPoints`: quanto vale cortar. A flecha vale 0 porque leva a arqueira junto, e as duas contam
+ *   como um inimigo só.
  * - `leadTime`: segundos a mais antes dele, para dar tempo de ganhar altura.
  * - `attack`: golpe de perto. `windup` é a distância até Ceci em que ele se prepara, `at` a do
  *   golpe, `length` quanto o golpe dura e `reach` quanto a lâmina avança a área de colisão.
@@ -61,6 +66,7 @@ export const OBSTACLES = {
     ownSpeed: 0,
     unlockAt: 0,
     unlockScore: 0,
+    cutPoints: CUT_POINTS.obstacle,
     leadTime: 0,
     hitbox: { offsetX: 4, offsetY: 0, width: 56, height: 60 },
   },
@@ -71,6 +77,7 @@ export const OBSTACLES = {
     ownSpeed: 0,
     unlockAt: 0,
     unlockScore: 0,
+    cutPoints: CUT_POINTS.obstacle,
     leadTime: 0,
     hitbox: { offsetX: 6, offsetY: 0, width: 78, height: 16 },
   },
@@ -81,6 +88,7 @@ export const OBSTACLES = {
     ownSpeed: 160,
     unlockAt: 0,
     unlockScore: 0,
+    cutPoints: CUT_POINTS.enemy,
     leadTime: 0,
     hitbox: { offsetX: 8, offsetY: 0, width: 50, height: 36 },
   },
@@ -91,6 +99,7 @@ export const OBSTACLES = {
     ownSpeed: 0,
     unlockAt: 15,
     unlockScore: 0,
+    cutPoints: CUT_POINTS.obstacle,
     leadTime: 0.15,
     hitbox: { offsetX: 4, offsetY: 0, width: 56, height: 124 },
   },
@@ -102,6 +111,7 @@ export const OBSTACLES = {
     ownSpeed: 120,
     unlockAt: 20,
     unlockScore: 0,
+    cutPoints: CUT_POINTS.enemy,
     leadTime: 0,
     hitbox: { offsetX: 14, offsetY: 6, width: 50, height: 40 },
   },
@@ -113,6 +123,7 @@ export const OBSTACLES = {
     ownSpeed: 0,
     unlockAt: 30,
     unlockScore: 0,
+    cutPoints: CUT_POINTS.obstacle,
     leadTime: 0.3,
     hitbox: { offsetX: 4, offsetY: 0, width: 56, height: 188 },
   },
@@ -124,6 +135,7 @@ export const OBSTACLES = {
     ownSpeed: 60,
     unlockAt: 0,
     unlockScore: 1500,
+    cutPoints: CUT_POINTS.enemy,
     leadTime: 0.15,
     hitbox: { offsetX: 12, offsetY: 0, width: 48, height: 84 },
   },
@@ -135,6 +147,7 @@ export const OBSTACLES = {
     ownSpeed: 140,
     unlockAt: 0,
     unlockScore: 2500,
+    cutPoints: CUT_POINTS.enemy,
     leadTime: 0.15,
     hitbox: { offsetX: 64, offsetY: 0, width: 44, height: 84 },
     attack: { windup: 420, at: 170, length: 225, reach: 56 },
@@ -147,6 +160,7 @@ export const OBSTACLES = {
     ownSpeed: 0,
     unlockAt: 0,
     unlockScore: 3500,
+    cutPoints: CUT_POINTS.enemy,
     leadTime: 0.25,
     hitbox: { offsetX: 32, offsetY: 0, width: 32, height: 82 },
     attack: { windup: 900, at: 440, length: 440, reach: 0 },
@@ -159,6 +173,7 @@ export const OBSTACLES = {
     ownSpeed: 240,
     unlockAt: 0,
     unlockScore: Infinity,
+    cutPoints: 0,
     leadTime: 0,
     hitbox: { offsetX: 6, offsetY: 2, width: 70, height: 10 },
     fall: { length: 300, height: 12 },
@@ -171,6 +186,7 @@ export const OBSTACLES = {
     ownSpeed: 0,
     unlockAt: 0,
     unlockScore: 4500,
+    cutPoints: CUT_POINTS.enemy,
     leadTime: 0.15,
     hitbox: { offsetX: 180, offsetY: 0, width: 46, height: 96 },
     attack: { windup: 650, at: 230, length: 230, reach: 90 },
@@ -183,6 +199,7 @@ export const OBSTACLES = {
     ownSpeed: 150,
     unlockAt: 0,
     unlockScore: 5500,
+    cutPoints: CUT_POINTS.enemy,
     leadTime: 0,
     hitbox: { offsetX: 56, offsetY: 14, width: 40, height: 80 },
     leap: { at: 520, length: 980, height: 120 },
@@ -195,6 +212,7 @@ export const OBSTACLES = {
     ownSpeed: 220,
     unlockAt: 0,
     unlockScore: 6500,
+    cutPoints: CUT_POINTS.enemy,
     leadTime: 0.15,
     hitbox: { offsetX: 14, offsetY: 0, width: 88, height: 56 },
     attack: { windup: 420, at: 220, length: 340, reach: 0 },
@@ -242,6 +260,13 @@ export const KATANA = {
 } as const;
 
 export const POINTS_PER_SECOND = 10;
+
+/**
+ * Valor que sobe na tela a cada ganho de pontos.
+ * - `rise`: velocidade da subida.
+ * - `spacing`: distância mínima entre dois valores. Cabe o texto no maior tamanho.
+ */
+export const GAIN = { duration: 0.8, rise: 110, spacing: 32 } as const;
 
 /** Espera antes de aceitar o reinício, para um toque atrasado não pular a tela final. */
 export const RESTART_DELAY = 0.5;

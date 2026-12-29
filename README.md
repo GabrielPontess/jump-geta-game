@@ -4,7 +4,7 @@ Corrida infinita no navegador, em TypeScript e Canvas, sem motor de jogo.
 
 **[Jogar](https://gabrielpontess.github.io/jump-geta-game/)**
 
-Espaço, clique ou toque para pular. De novo no ar, pulo duplo. Carregada, a katana corta sozinha uma batida e leva 10 s para recarregar. `P` pausa. No celular, deite o aparelho ou use o botão de tela cheia. `M` liga e desliga o som.
+Espaço, clique ou toque para pular. De novo no ar, pulo duplo. Carregada, a katana corta sozinha uma batida, dá pontos e leva 10 s para recarregar. `P` pausa. No celular, deite o aparelho ou use o botão de tela cheia. `M` liga e desliga o som.
 
 ## Rodar
 
