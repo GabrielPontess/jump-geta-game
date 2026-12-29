@@ -2,6 +2,11 @@
 
 O que mudou no Jump Geta, da versão mais nova para a mais antiga.
 
+## 1.8.0 (29/12/2026)
+
+- "Como jogar": um botão na tela de início abre a explicação dos comandos, da katana, dos pontos, dos obstáculos e dos inimigos.
+- A tela de início ficou mais limpa. O recorde só aparece para quem já tem um, e as bandeiras foram para o canto.
+
 ## 1.7.1 (28/12/2026)
 
 - Quem pausa por muito tempo não perde mais a partida no ranking. Cada partida agora vale por 10 h, com as pausas.
