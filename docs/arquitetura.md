@@ -42,12 +42,14 @@ O `core` não conhece o navegador. Ele recebe comandos e tempo, e devolve evento
 - **Céu parado e largo.** Ele cobre a tela mais larga sem repetir, para existir uma lua só. Ruínas, cemitério e chão andam em velocidades diferentes, e a névoa clara já vem pintada nas camadas, para Ceci aparecer bem.
 - **Texto maior em tela estreita.** Ele cresce até 1,6 vez em relação à cena para continuar legível no celular.
 - **Tela mais larga mostra mais cenário.** No computador e no celular deitado, o jogo preenche a janela, de 4:3 a 21:9, sem esticar a arte. Os obstáculos nascem sempre além da tela mais larga, então a partida é igual em qualquer formato: só muda o quanto se vê antes.
-- **Cenário em volta quando falta largura.** Com a tela em pé, o jogo vai de lado a lado, e o CSS repete o cenário, escurecido, em cima e embaixo. Preencher a tela cortaria os lados, e os obstáculos apareceriam em cima da hora. O mesmo cenário é o fundo do carregamento.
+- **Cenário em volta quando falta largura.** Com a tela em pé, o jogo vai de lado a lado, e o CSS repete o cenário, escurecido, em cima e embaixo. Preencher a tela cortaria os lados, e os obstáculos apareceriam em cima da hora.
 - **Botões do tamanho do jogo.** As medidas usam `--unit`, um pixel do jogo em 800x600. Ele cresce com a tela e nunca fica menor que 1 px.
 - **Tela cheia só onde o navegador deixa.** O iPhone não a oferece para páginas. Lá, basta deitar o aparelho.
 - **Tudo carregado antes de jogar.** Os sprites, os sons e a trilha são baixados e preparados na tela de carregamento, com até 3 tentativas por arquivo. Sem um sprite não há jogo. Sem um som, a pessoa escolhe. Depois de 15 s, dá para jogar sem esperar a trilha, que é quase 90% do download. Com o som desligado, ela só baixa ao religar.
+- **Arte e dicas no carregamento.** A ilustração cobre a tela inteira, com 121 KB, e é pedida antes de todo o resto. As dicas começam em uma sorteada, trocam a cada 6 s e leem os números do `config.ts`. Os botões de erro usam o lugar da dica, para a tela não pular.
 - **O som abre antes da partida.** Abrir a saída de som trava a página por uns 0,3 s e só pode ser feito em um gesto. Por isso, a primeira partida começa logo depois disso, e no toque, ao soltar o dedo. A trava fica na tela inicial, e não no meio do jogo.
 - **Imagem do resultado feita no navegador.** Um Worker gera o PNG a partir da batida, para a queda de Ceci não travar. O botão só aparece com a imagem pronta, porque o Safari pode barrar o menu de compartilhar se ele demorar a abrir. No computador, ou sem esse menu, a imagem é baixada.
+- **Prévia do link com endereço completo.** Quem monta a prévia não entende endereço relativo, então o do jogo se repete no `index.html`. Um teste confere se ele é o mesmo do `config.ts` e se a capa existe.
 - **Tela de início só com o essencial.** Como começar, "Como jogar", ranking, som, idioma e versão. As regras ficam no painel "Como jogar", para quem quiser ler.
 - **"Como jogar" com os números do jogo.** Os textos leem o `config.ts`, e um teste confere se todo obstáculo tem explicação nos dois idiomas. Os desenhos saem das mesmas folhas de sprites da partida.
 - **Ranking em uma API à parte.** Ela fica em um repositório privado e confere cada resultado antes de guardar. O jogo não espera por ela: fora do ar, a partida segue, e o botão avisa o que houve com os pontos.
@@ -66,6 +68,7 @@ O `core` não conhece o navegador. Ele recebe comandos e tempo, e devolve evento
 | `npm run build`     | Gera a versão final em `dist/`                    |
 | `npm run sprites`   | Refaz os spritesheets a partir de `assets-source` |
 | `npm run flags`     | Redesenha as bandeiras da escolha de idioma       |
+| `npm run art`       | Refaz a arte do carregamento e a capa do link     |
 | `npm run voices`    | Gera com a ElevenLabs as falas que faltam         |
 
 As falas ficam em `src/voices/pt` e `src/voices/en`. A pessoa escolhe o idioma da voz e da tela nas bandeiras do início, e o padrão é português. O jogo baixa as falas dos dois, então a troca vale na hora. Os textos das falas ficam em `scripts/build-voices.mjs`. Para refazer uma, `npm run voices -- pt/slashed-2`. O script lê `ELEVENLABS_API_KEY` do `.env`, que não vai para o repositório nem para o jogo.

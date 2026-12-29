@@ -1,10 +1,12 @@
 import { readdirSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
+import { TEXTS } from '../src/texts';
 import { test } from './test';
 
 const stage = (page: Page) => page.locator('#stage');
 const loading = (page: Page) => page.locator('#loading');
 const text = (page: Page) => page.locator('#loading-text');
+const tip = (page: Page) => page.locator('#loading-tip');
 const button = (page: Page, name: string) => page.getByRole('button', { name });
 
 const TRACK = '**/soundtrack.mp3';
@@ -103,6 +105,51 @@ test('com a trilha lenta, dá para jogar sem ela, e ela entra depois', async ({
   release();
   await expect.poll(sounds).toContain('trilha pronta');
 });
+
+test('enquanto carrega, mostra dicas que se revezam', async ({ page }) => {
+  await page.route(TRACK, () => undefined);
+  await page.clock.install();
+  await page.goto('./');
+  await expect(text(page)).toHaveText('Carregando a trilha...', { timeout: 15_000 });
+  await expect(tip(page)).toHaveText(/^Dica: ./);
+  const first = await tip(page).textContent();
+  await page.clock.fastForward(6000);
+  await expect(tip(page)).toHaveText(/^Dica: ./);
+  await expect(tip(page)).not.toHaveText(first ?? '');
+
+  // O botão usa o lugar da dica.
+  await page.clock.fastForward(10_000);
+  await expect(button(page, 'Jogar sem esperar a música')).toBeVisible();
+  await expect(tip(page)).toBeHidden();
+});
+
+for (const [name, width, height] of [
+  ['celular pequeno em pé', 320, 568],
+  ['celular pequeno deitado', 568, 320],
+  ['computador', 1280, 720],
+] as const) {
+  test(`a arte cobre a tela, e tudo cabe embaixo: ${name}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.route(TRACK, () => undefined);
+    const art = page.waitForResponse('**/loading.webp');
+    await page.goto('./');
+    expect((await art).ok()).toBe(true);
+    await expect(tip(page)).toHaveText(/^Dica: ./, { timeout: 15_000 });
+    expect(await loading(page).boundingBox()).toEqual({ x: 0, y: 0, width, height });
+
+    // A dica mais longa, para o teste não depender do sorteio.
+    const longest = TEXTS.pt.loading.tips(false).reduce((a, b) => (b.length > a.length ? b : a));
+    await tip(page).evaluate((element, value) => {
+      element.textContent = value;
+    }, `Dica: ${longest}`);
+    // O rosto de Ceci termina a um terço da altura.
+    const title = await loading(page).getByRole('heading').boundingBox();
+    expect(title?.y).toBeGreaterThan(height / 3);
+    const box = await tip(page).boundingBox();
+    expect(box && box.x >= 0 && box.x + box.width <= width).toBe(true);
+    expect(box && box.y + box.height).toBeLessThanOrEqual(height);
+  });
+}
 
 test('sem um sprite não há jogo, e tentar de novo resolve', async ({ page }) => {
   let online = false;

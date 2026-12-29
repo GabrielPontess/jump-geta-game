@@ -17,6 +17,7 @@
     "test:e2e": "playwright test",
     "sprites": "node scripts/build-sprites.mjs",
     "flags": "node scripts/build-flags.mjs",
+    "art": "node scripts/build-art.mjs",
     "voices": "node --env-file=.env scripts/build-voices.mjs"
   },
   "devDependencies": {

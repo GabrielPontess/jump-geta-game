@@ -37,7 +37,7 @@ body {
   user-select: none;
 }
 
-/* Cenário escurecido, na mesma posição do jogo. Aparece no carregamento e onde o jogo não chega. */
+/* Cenário escurecido, na mesma posição do jogo. Aparece onde o jogo não chega. */
 body::before {
   content: '';
   position: fixed;
@@ -181,15 +181,22 @@ body::before {
   text-decoration: underline;
 }
 
+/* Cobre a tela inteira, também com o celular em pé. O enquadramento guarda o rosto de Ceci em
+   qualquer formato, e o texto fica embaixo, onde a arte escurece. */
 .loading {
-  position: absolute;
+  position: fixed;
   inset: 0;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: calc(20 * var(--unit));
+  justify-content: flex-end;
+  gap: calc(10 * var(--unit));
   padding: 16px;
+  background:
+    linear-gradient(to top, rgb(14 14 40 / 95%), rgb(14 14 40 / 75%) 35%, transparent 65%),
+    url('/assets/images/loading.webp') 40% 15% / cover no-repeat,
+    #161b3d;
   line-height: 1.8;
   text-align: center;
   text-shadow: 2px 2px #1d1a2e;
@@ -221,13 +228,31 @@ body::before {
   text-align: right;
 }
 
-/* Guarda o lugar dos botões, para o resto não pular quando eles aparecem. */
+/* A dica e os botões dividem o mesmo lugar, de altura fixa, para o resto não pular quando um dá
+   a vez ao outro. */
+.loading-extra {
+  display: grid;
+  justify-items: center;
+  min-height: 3.8em;
+}
+
+.loading-tip,
+.loading-choices {
+  grid-area: 1 / 1;
+}
+
+.loading-tip {
+  max-width: 52em;
+  color: #ffd54a;
+  text-wrap: balance;
+}
+
 .loading-choices {
   display: flex;
   flex-wrap: wrap;
+  align-content: flex-start;
   justify-content: center;
   gap: 12px;
-  min-height: 3.8em;
 }
 
 .panel {
@@ -452,6 +477,11 @@ body::before {
 @media (max-width: 500px) {
   .corner {
     bottom: 4px;
+  }
+
+  /* Quatro linhas de dica ou dois botões, um embaixo do outro. */
+  .loading-extra {
+    min-height: 7.4em;
   }
 
   .stage[data-phase='ready'] .menu button {
