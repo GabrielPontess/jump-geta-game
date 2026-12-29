@@ -51,6 +51,7 @@ const loading = {
   bar: element('loading-bar', HTMLElement),
   percent: element('loading-percent', HTMLElement),
   text: element('loading-text', HTMLElement),
+  tip: element('loading-tip', HTMLElement),
   retry: element('loading-retry', HTMLButtonElement),
   skip: element('loading-skip', HTMLButtonElement),
 };
@@ -329,6 +330,7 @@ main().catch((error: unknown) => {
   stage.append(loadingScreen);
   loading.text.textContent = texts.loading.broken;
   loading.skip.hidden = true;
+  loading.tip.hidden = true;
   loading.retry.textContent = texts.loading.retry;
   loading.retry.hidden = false;
   loading.retry.onclick = () => {

@@ -79,6 +79,9 @@ export interface Texts {
     readonly bar: string;
     readonly steps: Readonly<Record<Step, string>>;
     readonly broken: string;
+    /** O que vem antes de cada dica. */
+    readonly tip: string;
+    readonly tips: (isTouch: boolean) => readonly string[];
     readonly retry: string;
     readonly skip: string;
     readonly skipMusic: string;
@@ -306,6 +309,22 @@ const pt: Texts = {
       done: 'Tudo pronto!',
     },
     broken: 'Não foi possível abrir o jogo.',
+    tip: 'Dica',
+    tips: (isTouch) => [
+      `A katana corta sozinha a batida que encerraria a partida. Recarrega em ${KATANA.recharge} s.`,
+      `A gema dourada vale ${GEMS.kinds.gold.points} pontos, mas só o pulo duplo alcança.`,
+      'Águia à vista? Fique no chão: ela voa na altura do pulo.',
+      `Com a katana carregada, bata em um inimigo de propósito: vale ${CUT_POINTS.enemy} pontos.`,
+      'A pilha de 3 caixas só passa com o pulo duplo.',
+      'O Samurai da Lua salta por cima de quem fica no chão.',
+      'A arqueira atira de longe. O mesmo pulo passa pela flecha e por ela.',
+      `O fantasma é o primeiro inimigo. Ele estreia com ${OBSTACLES.ghost.unlockScore} pontos.`,
+      'Apertou o pulo um instante antes de pousar? Ele vale do mesmo jeito.',
+      'Aqui os gambás são mansos. Na corrida, pule.',
+      isTouch
+        ? 'Deite o aparelho para ver os obstáculos de mais longe.'
+        : 'P pausa a partida, e M liga e desliga o som.',
+    ],
     retry: 'Tentar de novo',
     skip: 'Jogar assim mesmo',
     skipMusic: 'Jogar sem esperar a música',
@@ -521,6 +540,22 @@ const en: Texts = {
       done: 'All set!',
     },
     broken: 'Could not open the game.',
+    tip: 'Tip',
+    tips: (isTouch) => [
+      `The katana cuts by itself the hit that would end the run. It recharges in ${KATANA.recharge} s.`,
+      `The golden gem is worth ${GEMS.kinds.gold.points} points, but only a double jump reaches it.`,
+      'Eagle ahead? Stay on the ground: it flies at jump height.',
+      `With the katana charged, hit an enemy on purpose: it's worth ${CUT_POINTS.enemy} points.`,
+      'Only a double jump clears the stack of 3 crates.',
+      'The Moon Samurai leaps over whoever stays on the ground.',
+      'The archer shoots from afar. The same jump clears both her and the arrow.',
+      `The ghost is the first enemy. It debuts at ${OBSTACLES.ghost.unlockScore} points.`,
+      'Pressed jump just before landing? It still counts.',
+      'The opossums are tame here. During the run, jump.',
+      isTouch
+        ? 'Turn the device sideways to see obstacles from further away.'
+        : 'P pauses the run, and M turns the sound on and off.',
+    ],
     retry: 'Try again',
     skip: 'Play anyway',
     skipMusic: 'Play without the music',
