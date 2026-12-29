@@ -1,0 +1,9 @@
+{
+  "input": "logo.webp",
+  "convert": { "mode": "grid", "grid": 184, "sampling": "crisp", "colors": 48 },
+  "edits": [{ "op": "trim" }],
+  "export": [
+    { "path": "../../public/assets/images/logo.png", "scale": 1 },
+    { "path": "../../public/assets/images/logo-loading.png", "scale": 4 }
+  ]
+}

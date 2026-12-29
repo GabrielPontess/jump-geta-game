@@ -31,6 +31,7 @@ const IMAGES = {
   slash: 'ceci-slash.png',
   slashAir: 'ceci-slash-air.png',
   katana: 'katana.png',
+  logo: 'logo.png',
 } as const;
 
 export type Images = Record<keyof typeof IMAGES, HTMLImageElement>;

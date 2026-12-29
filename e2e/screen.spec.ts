@@ -100,8 +100,17 @@ test('tudo cabe na tela de início em qualquer formato', async ({ page, isMobile
     if (!game || !guide || !ranking) throw new Error('Faltou medir um botão.');
     const off = guide.left + ranking.right - game.left - game.right;
     expect(Math.abs(off), `meio em ${size}`).toBeLessThanOrEqual(3);
+    // A logo é desenhada no canvas: 310x268 no centro, a 24 do topo, em um jogo de 600 de altura.
+    const unit = (game.bottom - game.top) / 600;
+    const center = (game.left + game.right) / 2;
+    const logo = {
+      left: center - 155 * unit,
+      top: game.top + 24 * unit,
+      right: center + 155 * unit,
+      bottom: game.top + 292 * unit,
+    };
     // O primeiro é o próprio jogo, que fica por baixo dos outros.
-    found.slice(1).forEach((a, i, all) => {
+    [...found.slice(1), logo].forEach((a, i, all) => {
       for (const b of all.slice(i + 1)) {
         const apart =
           a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top;

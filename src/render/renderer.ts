@@ -32,6 +32,12 @@ const PARALLAX = { ruins: 0.05, graveyard: 0.2, petals: 0.5 } as const;
 /** Pétalas ao vento. As velocidades são em pixels de arte por segundo. */
 const PETALS = { count: 28, wind: 14, fall: 9, colors: ['#f4b4c8', '#d8809c', '#fbe0e8'] } as const;
 
+/**
+ * Alturas da tela de início, em pixels do mundo. O texto fica entre a logo e os botões, que o CSS
+ * põe a 60% da tela.
+ */
+const START = { logoTop: 24, textY: 332 } as const;
+
 /** Ampliação da imagem do resultado: 1600x1200. */
 const RESULT_ZOOM = 2;
 
@@ -224,10 +230,10 @@ export class Renderer {
     shade(ctx, WORLD.width);
 
     const center = WORLD.width / 2;
-    drawText(ctx, 'Jump Geta!', center, 130, 28, 'center');
-    drawText(ctx, this.texts.points(game.score), center, 250, 48, 'center');
-    if (game.gemCount > 0) this.drawResultGems(ctx, this.texts.gems(game.gemCount), center, 320);
-    if (game.isNewBest) drawText(ctx, this.texts.newBest, center, 380, 20, 'center');
+    this.drawLogo(ctx, center, 16);
+    drawText(ctx, this.texts.points(game.score), center, 356, 48, 'center');
+    if (game.gemCount > 0) this.drawResultGems(ctx, this.texts.gems(game.gemCount), center, 412);
+    if (game.isNewBest) drawText(ctx, this.texts.newBest, center, 464, 20, 'center');
     drawText(ctx, GAME_URL.replace(/^https:\/\/|\/$/g, ''), center, 575, 14, 'center');
     return canvas;
   }
@@ -248,6 +254,14 @@ export class Renderer {
       this.drawObstacle(ctx, { kind: icon, x: SPAWN_X }, 0, 0, 0);
     }
     return trim(ctx);
+  }
+
+  /** Logo centralizada em `centerX`, com os pixels do mesmo tamanho dos da cena. */
+  private drawLogo(ctx: CanvasRenderingContext2D, centerX: number, top: number): void {
+    const { logo } = this.images;
+    const width = logo.naturalWidth * ART_SCALE;
+    const left = ART_SCALE * toArt(centerX - width / 2);
+    ctx.drawImage(logo, left, top, width, logo.naturalHeight * ART_SCALE);
   }
 
   /** Ícone e quantidade de gemas, centralizados juntos em `centerX`. */
@@ -542,6 +556,13 @@ export class Renderer {
       drawText(ctx, String(Math.ceil(game.countdown)), center, 300, 72, 'center');
       return;
     }
+    if (game.phase === 'ready') {
+      shade(ctx, viewWidth);
+      this.drawLogo(ctx, center, START.logoTop);
+      const text = this.texts.ready(isTouchDevice());
+      drawText(ctx, text, center, START.textY, 14 * textScale, 'center');
+      return;
+    }
     const message = messageFor(game, this.texts);
     if (!message) return;
     shade(ctx, viewWidth);
@@ -574,8 +595,6 @@ function pad(points: number): string {
 function messageFor(game: Game, texts: Texts): Message | undefined {
   const isTouch = isTouchDevice();
   switch (game.phase) {
-    case 'ready':
-      return texts.ready(isTouch);
     case 'paused':
       return texts.paused(isTouch);
     case 'gameOver':
@@ -588,6 +607,7 @@ function messageFor(game: Game, texts: Texts): Message | undefined {
         game.isNewBest ? texts.newBest : `${texts.best}: ${game.best}`,
         texts.tryAgain(isTouch),
       ];
+    case 'ready':
     case 'playing':
     case 'resuming':
       return undefined;

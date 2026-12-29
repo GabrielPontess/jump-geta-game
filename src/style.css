@@ -208,6 +208,27 @@ body::before {
   text-shadow: 3px 3px #1d1a2e;
 }
 
+/* Pequena, para a ilustração aparecer. O arquivo é maior que isso: ao reduzir, o navegador mantém os
+   pixels da arte iguais entre si. */
+.loading h1 img {
+  display: block;
+  width: auto;
+  height: min(40vw, 22dvh);
+}
+
+/* Deitado, a logo vai para o canto, longe de Ceci. */
+@media (min-aspect-ratio: 5/4) {
+  .loading h1 {
+    position: absolute;
+    top: 5dvh;
+    right: calc(5dvh + var(--safe-right));
+  }
+
+  .loading h1 img {
+    height: 28dvh;
+  }
+}
+
 .loading-progress {
   display: flex;
   align-items: center;
@@ -486,6 +507,14 @@ body::before {
 
   .stage[data-phase='ready'] .menu button {
     min-width: 0;
+  }
+}
+
+/* Celular em pé: dentro do jogo, o botão de som cobriria a logo. Em cima dele sobra espaço. */
+@media (max-width: 500px) and (max-aspect-ratio: 3/4) {
+  .mute {
+    top: auto;
+    bottom: calc(100% + 12px);
   }
 }
 
